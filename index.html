@@ -111,17 +111,20 @@
     <!-- ==================== TAB: RESUMEN ==================== -->
     <section id="tab-resumen" class="tab-panel active space-y-4">
       <!-- Quick Actions -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
         <button type="button" id="qaChoferBtn" class="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm py-3 px-3 rounded-2xl shadow-lg shadow-emerald-500/10 transition active:scale-[0.98]">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i> Jornada / Viaje
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Jornada
         </button>
         <button type="button" id="qaVentaBtn" class="flex items-center justify-center gap-2 bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-violet-300 font-semibold text-xs sm:text-sm py-3 px-3 rounded-2xl transition active:scale-[0.98]">
           <i data-lucide="shopping-bag" class="w-4 h-4"></i> Venta / Insumo
         </button>
-        <button type="button" id="qaGastoBtn" class="flex items-center justify-center gap-2 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-xs sm:text-sm py-3 px-3 rounded-2xl transition active:scale-[0.98]">
-          <i data-lucide="minus-circle" class="w-4 h-4"></i> Gasto Personal
+        <button type="button" id="qaIncomeBtn" class="flex items-center justify-center gap-2 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-semibold text-xs sm:text-sm py-3 px-3 rounded-2xl transition active:scale-[0.98]">
+          <i data-lucide="banknote" class="w-4 h-4"></i> Otro Ingreso
         </button>
-        <button type="button" id="qaObligBtn" class="flex items-center justify-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-semibold text-xs sm:text-sm py-3 px-3 rounded-2xl transition active:scale-[0.98]">
+        <button type="button" id="qaGastoBtn" class="flex items-center justify-center gap-2 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-xs sm:text-sm py-3 px-3 rounded-2xl transition active:scale-[0.98]">
+          <i data-lucide="minus-circle" class="w-4 h-4"></i> Gasto
+        </button>
+        <button type="button" id="qaObligBtn" class="col-span-2 sm:col-span-1 flex items-center justify-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-semibold text-xs sm:text-sm py-3 px-3 rounded-2xl transition active:scale-[0.98]">
           <i data-lucide="bell" class="w-4 h-4"></i> Obligación
         </button>
       </div>
@@ -169,8 +172,8 @@
       <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-white">Metas de Chofer (Neto)</h2>
-            <p id="goalAveragesSubtitle" class="text-xs text-slate-400">Todos los días cuentan · Estimación según tus jornadas</p>
+            <h2 class="text-sm font-semibold text-white">Metas de Progreso (Chofer + Personalizados + Otros Ingresos)</h2>
+            <p id="goalAveragesSubtitle" class="text-xs text-slate-400">Todos los días cuentan · Estimación de hs/viajes según tus jornadas</p>
           </div>
           <button type="button" id="editGoalsBtn" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 flex items-center gap-1 bg-emerald-500/10 px-2.5 py-1.5 rounded-xl border border-emerald-500/20">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Editar metas
@@ -274,6 +277,20 @@
           </div>
           <div id="overviewUpcomingList" class="space-y-2 flex-1 overflow-y-auto max-h-60 pr-1"></div>
         </div>
+      </div>
+
+      <!-- Otros Ingresos Card -->
+      <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Otros Ingresos (Préstamos, Reintegros, Extras)</h2>
+            <p class="text-xs text-slate-400">Se suman al balance y ayudan a cubrir tus metas y compromisos</p>
+          </div>
+          <button type="button" id="openIncomeModalBtn" class="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nuevo Ingreso
+          </button>
+        </div>
+        <div id="otherIncomesList" class="space-y-2"></div>
       </div>
     </section>
 
@@ -534,6 +551,7 @@
         choferSessions: [],
         carMaintenance: [],
         subItems: [],
+        otherIncomes: [],
         expenses: [],
         obligations: [
           { id: 'ob-monotributo', name: 'Monotributo (ARCA)', dueDay: 10, amount: 38000, category: 'Laboral', scope: 'Mensual', paidMonths: {} },
@@ -553,6 +571,7 @@
             choferSessions: Array.isArray(parsed.choferSessions) ? parsed.choferSessions : [],
             carMaintenance: Array.isArray(parsed.carMaintenance) ? parsed.carMaintenance : [],
             subItems: Array.isArray(parsed.subItems) ? parsed.subItems : [],
+            otherIncomes: Array.isArray(parsed.otherIncomes) ? parsed.otherIncomes : [],
             expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
             obligations: Array.isArray(parsed.obligations) ? parsed.obligations : JSON.parse(JSON.stringify(defaultState.obligations))
           };
@@ -712,6 +731,7 @@
         const sessions = state.choferSessions.filter(s => s.date.startsWith(month));
         const maint = state.carMaintenance.filter(m => m.date.startsWith(month));
         const subs = state.subItems.filter(x => x.date.startsWith(month));
+        const otherInc = state.otherIncomes.filter(x => x.date.startsWith(month));
         const exps = state.expenses.filter(x => x.date.startsWith(month));
 
         const choferGross = sessions.reduce((a, s) => a + sessionGross(s), 0);
@@ -727,9 +747,10 @@
         const extraPersonalExp = exps.filter(x => x.scope === 'personal').reduce((a, x) => a + (Number(x.amount) || 0), 0);
         const extraWorkExp = exps.filter(x => x.scope === 'laboral').reduce((a, x) => a + (Number(x.amount) || 0), 0);
 
+        const otherIncomeTotal = otherInc.reduce((a, x) => a + (Number(x.amount) || 0), 0);
         const totalWorkExp = choferGnc + choferTolls + choferMaint + subSupplies + extraWorkExp;
         const totalPersonalExp = extraPersonalExp;
-        const totalIncome = choferGross + subSales;
+        const totalIncome = choferGross + subSales + otherIncomeTotal;
         const totalExpenses = totalWorkExp + totalPersonalExp;
         const netBalance = totalIncome - totalExpenses;
 
@@ -754,6 +775,7 @@
         return {
           sessions, maint, subs, exps,
           choferGross, choferGnc, choferTolls, choferMaint, choferNet,
+          otherInc, otherIncomeTotal,
           subSales, subSupplies, subNet,
           totalWorkExp, totalPersonalExp, totalIncome, totalExpenses, netBalance,
           obligTotal, obligPaid, obligPend, obligPendCount
@@ -766,7 +788,7 @@
         document.getElementById('kpiNetoMes').textContent = ars(d.netBalance);
         document.getElementById('kpiNetoMes').className = `text-xl sm:text-2xl font-bold ${d.netBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
         document.getElementById('kpiIngresosMes').textContent = ars(d.totalIncome);
-        document.getElementById('kpiIngresosSplit').textContent = `Chofer ${ars(d.choferGross)} · Pers. ${ars(d.subSales)}`;
+        document.getElementById('kpiIngresosSplit').textContent = `Chofer ${ars(d.choferGross)} · Pers. ${ars(d.subSales)} · Otros ${ars(d.otherIncomeTotal)}`;
         document.getElementById('kpiGastosMes').textContent = ars(d.totalExpenses);
         document.getElementById('kpiGastosSplit').textContent = `Lab. ${ars(d.totalWorkExp)} · Pers. ${ars(d.totalPersonalExp)}`;
         document.getElementById('kpiObligPend').textContent = ars(d.obligPend);
@@ -802,13 +824,29 @@
         const today = todayISO();
         const week = getWeekBounds(today);
 
-        const todayNet = state.choferSessions
+        const todayChofer = state.choferSessions
           .filter(s => s.date === today)
           .reduce((a, s) => a + sessionNet(s), 0);
+        const todaySubSales = state.subItems
+          .filter(x => x.kind === 'venta' && x.date === today)
+          .reduce((a, x) => a + (Number(x.amount) || 0), 0);
+        const todayOther = state.otherIncomes
+          .filter(x => x.date === today)
+          .reduce((a, x) => a + (Number(x.amount) || 0), 0);
+        const todayNet = todayChofer + todaySubSales + todayOther;
 
-        const weekSessionsNet = state.choferSessions
+        const weekChofer = state.choferSessions
           .filter(s => s.date >= week.start && s.date <= week.end)
           .reduce((a, s) => a + sessionNet(s), 0);
+        const weekSubSales = state.subItems
+          .filter(x => x.kind === 'venta' && x.date >= week.start && x.date <= week.end)
+          .reduce((a, x) => a + (Number(x.amount) || 0), 0);
+        const weekOther = state.otherIncomes
+          .filter(x => x.date >= week.start && x.date <= week.end)
+          .reduce((a, x) => a + (Number(x.amount) || 0), 0);
+        const weekSessionsNet = weekChofer + weekSubSales + weekOther;
+
+        const monthCombined = d.choferNet + d.subSales + d.otherIncomeTotal;
 
         const [sy, sm] = selectedMonth.split('-').map(Number);
         const daysInMonth = new Date(sy, sm, 0).getDate();
@@ -822,7 +860,7 @@
 
         const pctD = Math.min(100, Math.max(0, Math.round((todayNet / gDaily) * 100)));
         const pctW = Math.min(100, Math.max(0, Math.round((weekSessionsNet / gWeekly) * 100)));
-        const pctM = Math.min(100, Math.max(0, Math.round((d.choferNet / gMonthly) * 100)));
+        const pctM = Math.min(100, Math.max(0, Math.round((monthCombined / gMonthly) * 100)));
 
         document.getElementById('goalDailyText').textContent = `${ars(todayNet)} / ${ars(gDaily)}`;
         document.getElementById('goalDailyBar').style.width = `${pctD}%`;
@@ -834,15 +872,15 @@
         document.getElementById('goalWeeklyRem').textContent = weekSessionsNet >= gWeekly ? '¡Meta semanal cumplida!' : `Faltan ${ars(gWeekly - weekSessionsNet)} (${pctW}%)`;
         document.getElementById('goalWeeklyEst').textContent = formatEst(Math.max(0, gWeekly - weekSessionsNet));
 
-        document.getElementById('goalMonthlyText').textContent = `${ars(d.choferNet)} / ${ars(gMonthly)}`;
+        document.getElementById('goalMonthlyText').textContent = `${ars(monthCombined)} / ${ars(gMonthly)}`;
         document.getElementById('goalMonthlyBar').style.width = `${pctM}%`;
-        document.getElementById('goalMonthlyRem').textContent = d.choferNet >= gMonthly ? '¡Meta mensual cumplida!' : `Faltan ${ars(gMonthly - d.choferNet)} (${pctM}%)`;
-        document.getElementById('goalMonthlyEst').textContent = formatEst(Math.max(0, gMonthly - d.choferNet));
+        document.getElementById('goalMonthlyRem').textContent = monthCombined >= gMonthly ? '¡Meta mensual cumplida!' : `Faltan ${ars(gMonthly - monthCombined)} (${pctM}%)`;
+        document.getElementById('goalMonthlyEst').textContent = formatEst(Math.max(0, gMonthly - monthCombined));
 
         // Compromisos + Gastos bars & estimates
         const pctCompD = compDaily > 0 ? Math.min(100, Math.max(0, Math.round((todayNet / compDaily) * 100))) : 100;
         const pctCompW = compWeekly > 0 ? Math.min(100, Math.max(0, Math.round((weekSessionsNet / compWeekly) * 100))) : 100;
-        const pctCompM = compMonthly > 0 ? Math.min(100, Math.max(0, Math.round((d.choferNet / compMonthly) * 100))) : 100;
+        const pctCompM = compMonthly > 0 ? Math.min(100, Math.max(0, Math.round((monthCombined / compMonthly) * 100))) : 100;
 
         document.getElementById('goalDailyCompText').textContent = `${ars(todayNet)} / ${ars(compDaily)}`;
         document.getElementById('goalDailyCompBar').style.width = `${pctCompD}%`;
@@ -852,9 +890,9 @@
         document.getElementById('goalWeeklyCompBar').style.width = `${pctCompW}%`;
         document.getElementById('goalWeeklyCompEst').textContent = formatEst(Math.max(0, compWeekly - weekSessionsNet));
 
-        document.getElementById('goalMonthlyCompText').textContent = `${ars(d.choferNet)} / ${ars(compMonthly)}`;
+        document.getElementById('goalMonthlyCompText').textContent = `${ars(monthCombined)} / ${ars(compMonthly)}`;
         document.getElementById('goalMonthlyCompBar').style.width = `${pctCompM}%`;
-        document.getElementById('goalMonthlyCompEst').textContent = formatEst(Math.max(0, compMonthly - d.choferNet));
+        document.getElementById('goalMonthlyCompEst').textContent = formatEst(Math.max(0, compMonthly - monthCombined));
 
         // Chart
         const ctx = document.getElementById('overviewChart').getContext('2d');
@@ -862,16 +900,17 @@
         overviewChartInstance = new Chart(ctx, {
           type: 'bar',
           data: {
-            labels: ['Chofer (Bruto)', 'Personalizados', 'Gastos Laborales', 'Gastos Personales', 'Obligaciones'],
+            labels: ['Chofer (Bruto)', 'Personalizados', 'Otros Ingresos', 'G. Laborales', 'G. Personales', 'Obligaciones'],
             datasets: [{
               label: 'ARS',
-              data: [d.choferGross, d.subSales, d.totalWorkExp, d.totalPersonalExp, d.obligTotal],
+              data: [d.choferGross, d.subSales, d.otherIncomeTotal, d.totalWorkExp, d.totalPersonalExp, d.obligTotal],
               backgroundColor: [
                 'rgba(52, 211, 153, 0.75)',
                 'rgba(167, 139, 250, 0.75)',
+                'rgba(56, 189, 248, 0.75)',
                 'rgba(251, 191, 36, 0.75)',
                 'rgba(251, 113, 133, 0.75)',
-                'rgba(56, 189, 248, 0.75)'
+                'rgba(148, 163, 184, 0.6)'
               ],
               borderRadius: 8,
               borderSkipped: false
@@ -933,6 +972,34 @@
               </div>
             `;
           }).join('');
+        }
+
+        // Render Otros Ingresos del mes
+        const incListEl = document.getElementById('otherIncomesList');
+        const sortedInc = [...d.otherInc].sort((a, b) => b.date.localeCompare(a.date));
+        if (sortedInc.length === 0) {
+          incListEl.innerHTML = `<p class="text-xs text-slate-500 py-3 text-center">No hay otros ingresos cargados en este mes.</p>`;
+        } else {
+          incListEl.innerHTML = sortedInc.map(inc => `
+            <div class="flex items-center justify-between bg-surface-800/60 border border-slate-800 rounded-xl px-3 py-2.5 gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(inc.category)}</span>
+                  <span class="text-[11px] text-slate-400">${inc.date}</span>
+                </div>
+                <p class="text-xs font-medium text-slate-200 truncate mt-1">${escapeHtml(inc.description)}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <p class="text-xs font-bold text-sky-300 mr-1">+ ${ars(inc.amount)}</p>
+                <button type="button" data-edit-inc="${inc.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-300 hover:bg-slate-800">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-del-inc="${inc.id}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `).join('');
         }
       }
 
@@ -1004,9 +1071,14 @@
                 </div>
                 <div class="text-right shrink-0 flex flex-col items-end gap-1">
                   <p class="text-sm font-bold ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${ars(net)}</p>
-                  <button type="button" data-del-session="${s.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-edit-session="${s.id}" class="text-[11px] text-slate-400 hover:text-sky-300 p-1">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" data-del-session="${s.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
                 </div>
               </div>
             `;
@@ -1024,9 +1096,14 @@
                 </div>
                 <div class="text-right shrink-0 flex flex-col items-end gap-1">
                   <p class="text-sm font-bold text-rose-300">- ${ars(m.amount)}</p>
-                  <button type="button" data-del-maint="${m.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-edit-maint="${m.id}" class="text-[11px] text-slate-400 hover:text-sky-300 p-1">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" data-del-maint="${m.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
                 </div>
               </div>
             `;
@@ -1083,9 +1160,14 @@
               </div>
               <div class="text-right shrink-0 flex flex-col items-end gap-1">
                 <p class="text-sm font-bold ${isSale ? 'text-violet-300' : 'text-rose-300'}">${isSale ? '+' : '-'} ${ars(x.amount)}</p>
-                <button type="button" data-del-sub="${x.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-edit-sub="${x.id}" class="text-[11px] text-slate-400 hover:text-sky-300 p-1">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" data-del-sub="${x.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
               </div>
             </div>
           `;
@@ -1192,9 +1274,14 @@
               <div class="text-right shrink-0 flex flex-col items-end gap-1">
                 <p class="text-sm font-bold text-rose-300">- ${ars(r.amount)}</p>
                 ${r.deletable ? `
-                  <button type="button" data-del-exp="${r.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>` : `<span class="text-[10px] text-slate-500">Auto-vinculado</span>`}
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-edit-exp="${r.id}" class="text-[11px] text-slate-400 hover:text-sky-300 p-1">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" data-del-exp="${r.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>` : `<span class="text-[10px] text-slate-500">Auto-vinculado</span>`}
               </div>
             </div>
           `;
@@ -1261,9 +1348,14 @@
                     <p class="text-sm font-semibold ${allPaid ? 'text-slate-400 line-through' : 'text-white'} mt-1">${escapeHtml(ob.name)}</p>
                     <p class="text-xs font-bold ${allPaid ? 'text-emerald-400' : 'text-amber-300'} mt-0.5">${ars(ob.amount)} c/u · Total mes: ${ars(totalAmt)}</p>
                   </div>
-                  <button type="button" data-del-ob="${ob.id}" class="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-slate-800 shrink-0">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-edit-ob="${ob.id}" class="p-2 rounded-xl text-slate-400 hover:text-sky-300 hover:bg-slate-800">
+                      <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" data-del-ob="${ob.id}" class="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-slate-800">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t border-slate-800/80">
                   ${chipsHtml}
@@ -1304,6 +1396,9 @@
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" data-toggle-ob="${ob.id}" class="px-3 py-2 rounded-xl text-xs font-semibold transition ${isPaid ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'}">
                   ${isPaid ? 'Desmarcar' : 'Marcar Pago'}
+                </button>
+                <button type="button" data-edit-ob="${ob.id}" class="p-2 rounded-xl text-slate-400 hover:text-sky-300 hover:bg-slate-800">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
                 </button>
                 <button type="button" data-del-ob="${ob.id}" class="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-slate-800">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1411,6 +1506,51 @@
           saveState();
           renderAll();
           showToast('Obligación eliminada');
+          return;
+        }
+        const delInc = e.target.closest('[data-del-inc]');
+        if (delInc) {
+          const id = delInc.dataset.delInc;
+          state.otherIncomes = state.otherIncomes.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          showToast('Ingreso eliminado');
+          return;
+        }
+        const editSession = e.target.closest('[data-edit-session]');
+        if (editSession) {
+          const item = state.choferSessions.find(s => s.id === editSession.dataset.editSession);
+          if (item) openChoferModal(item);
+          return;
+        }
+        const editMaint = e.target.closest('[data-edit-maint]');
+        if (editMaint) {
+          const item = state.carMaintenance.find(m => m.id === editMaint.dataset.editMaint);
+          if (item) openMaintModal(item);
+          return;
+        }
+        const editSub = e.target.closest('[data-edit-sub]');
+        if (editSub) {
+          const item = state.subItems.find(x => x.id === editSub.dataset.editSub);
+          if (item) openSubModal(item.kind, item);
+          return;
+        }
+        const editExp = e.target.closest('[data-edit-exp]');
+        if (editExp) {
+          const item = state.expenses.find(x => x.id === editExp.dataset.editExp);
+          if (item) openGastoModal(item.scope, item);
+          return;
+        }
+        const editOb = e.target.closest('[data-edit-ob]');
+        if (editOb) {
+          const item = state.obligations.find(o => o.id === editOb.dataset.editOb);
+          if (item) openObligModal(item);
+          return;
+        }
+        const editInc = e.target.closest('[data-edit-inc]');
+        if (editInc) {
+          const item = state.otherIncomes.find(x => x.id === editInc.dataset.editInc);
+          if (item) openIncomeModal(item);
         }
       });
 
@@ -1439,70 +1579,72 @@
       const inputCls = 'w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400';
       const labelCls = 'block text-xs font-medium text-slate-300 mb-1';
 
-      // Modal: Nueva Jornada Chofer
-      function openChoferModal() {
-        openModal('Registrar Jornada / Viaje', `
+      // Modal: Jornada Chofer (Crear o Editar)
+      function openChoferModal(editItem = null) {
+        const isEdit = Boolean(editItem);
+        const s = editItem || {};
+        openModal(isEdit ? 'Editar Jornada / Viaje' : 'Registrar Jornada / Viaje', `
           <form id="choferForm" class="space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="${labelCls}">Actividad</label>
                 <select name="platform" class="${inputCls}">
-                  <option value="Uber">Uber</option>
-                  <option value="Mercado Envíos">Mercado Envíos</option>
-                  <option value="Particular">Viaje Particular</option>
+                  <option value="Uber" ${s.platform === 'Uber' ? 'selected' : ''}>Uber</option>
+                  <option value="Mercado Envíos" ${s.platform === 'Mercado Envíos' ? 'selected' : ''}>Mercado Envíos</option>
+                  <option value="Particular" ${s.platform === 'Particular' ? 'selected' : ''}>Viaje Particular</option>
                 </select>
               </div>
               <div>
                 <label class="${labelCls}">Fecha</label>
-                <input type="date" name="date" value="${todayISO()}" required class="${inputCls}" />
+                <input type="date" name="date" value="${s.date || todayISO()}" required class="${inputCls}" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="${labelCls}">Ingreso Digital / Tarjeta ($)</label>
-                <input type="number" name="digital" placeholder="0" min="0" step="any" class="${inputCls}" />
+                <input type="number" name="digital" value="${s.digital ?? ''}" placeholder="0" min="0" step="any" class="${inputCls}" />
               </div>
               <div>
                 <label class="${labelCls}">Ingreso Efectivo ($)</label>
-                <input type="number" name="cash" placeholder="0" min="0" step="any" class="${inputCls}" />
+                <input type="number" name="cash" value="${s.cash ?? ''}" placeholder="0" min="0" step="any" class="${inputCls}" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="${labelCls}">GNC ($)</label>
-                <input type="number" name="gnc" placeholder="0" min="0" step="any" class="${inputCls}" />
+                <input type="number" name="gnc" value="${s.gnc ?? ''}" placeholder="0" min="0" step="any" class="${inputCls}" />
               </div>
               <div>
                 <label class="${labelCls}">Peajes ($)</label>
-                <input type="number" name="tolls" placeholder="0" min="0" step="any" class="${inputCls}" />
+                <input type="number" name="tolls" value="${s.tolls ?? ''}" placeholder="0" min="0" step="any" class="${inputCls}" />
               </div>
             </div>
             <div class="grid grid-cols-3 gap-2.5">
               <div>
                 <label class="${labelCls}">Horas</label>
-                <input type="number" name="hours" placeholder="0" min="0" step="0.1" class="${inputCls}" />
+                <input type="number" name="hours" value="${s.hours ?? ''}" placeholder="0" min="0" step="0.1" class="${inputCls}" />
               </div>
               <div>
                 <label class="${labelCls}">Viajes</label>
-                <input type="number" name="trips" placeholder="0" min="0" class="${inputCls}" />
+                <input type="number" name="trips" value="${s.trips ?? ''}" placeholder="0" min="0" class="${inputCls}" />
               </div>
               <div>
                 <label class="${labelCls}">Km</label>
-                <input type="number" name="km" placeholder="0" min="0" step="any" class="${inputCls}" />
+                <input type="number" name="km" value="${s.km ?? ''}" placeholder="0" min="0" step="any" class="${inputCls}" />
               </div>
             </div>
             <div>
               <label class="${labelCls}">Notas (opcional)</label>
-              <input type="text" name="notes" placeholder="Ej: Zona Berazategui / Quilmes" class="${inputCls}" />
+              <input type="text" name="notes" value="${escapeHtml(s.notes || '')}" placeholder="Ej: Zona Berazategui / Quilmes" class="${inputCls}" />
             </div>
-            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">Guardar Jornada</button>
+            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">${isEdit ? 'Guardar Cambios' : 'Guardar Jornada'}</button>
           </form>
         `);
         document.getElementById('choferForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          state.choferSessions.push({
-            id: uid(),
+          const payload = {
+            id: isEdit ? s.id : uid(),
             platform: fd.get('platform'),
             date: fd.get('date'),
             digital: Number(fd.get('digital')) || 0,
@@ -1513,60 +1655,79 @@
             trips: Number(fd.get('trips')) || 0,
             km: Number(fd.get('km')) || 0,
             notes: (fd.get('notes') || '').trim()
-          });
+          };
+          if (isEdit) {
+            const idx = state.choferSessions.findIndex(x => x.id === s.id);
+            if (idx !== -1) state.choferSessions[idx] = payload;
+          } else {
+            state.choferSessions.push(payload);
+          }
           saveState();
           closeModal();
           renderAll();
-          showToast('Jornada registrada');
+          showToast(isEdit ? 'Jornada actualizada' : 'Jornada registrada');
         });
       }
 
-      // Modal: Mantenimiento
-      function openMaintModal() {
-        openModal('Mantenimiento del Auto', `
+      // Modal: Mantenimiento (Crear o Editar)
+      function openMaintModal(editItem = null) {
+        const isEdit = Boolean(editItem);
+        const m = editItem || {};
+        openModal(isEdit ? 'Editar Mantenimiento' : 'Mantenimiento del Auto', `
           <form id="maintForm" class="space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="${labelCls}">Fecha</label>
-                <input type="date" name="date" value="${todayISO()}" required class="${inputCls}" />
+                <input type="date" name="date" value="${m.date || todayISO()}" required class="${inputCls}" />
               </div>
               <div>
                 <label class="${labelCls}">Monto ($)</label>
-                <input type="number" name="amount" required min="1" placeholder="15000" class="${inputCls}" />
+                <input type="number" name="amount" value="${m.amount ?? ''}" required min="1" placeholder="15000" class="${inputCls}" />
               </div>
             </div>
             <div>
               <label class="${labelCls}">Concepto</label>
-              <input type="text" name="concept" required placeholder="Ej: Cambio de aceite, lavado, oblea GNC" class="${inputCls}" />
+              <input type="text" name="concept" value="${escapeHtml(m.concept || '')}" required placeholder="Ej: Cambio de aceite, lavado, oblea GNC" class="${inputCls}" />
             </div>
             <div>
               <label class="${labelCls}">Kilometraje actual (opcional)</label>
-              <input type="number" name="km" placeholder="241000" min="0" class="${inputCls}" />
+              <input type="number" name="km" value="${m.km || ''}" placeholder="241000" min="0" class="${inputCls}" />
             </div>
-            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">Guardar Mantenimiento</button>
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">${isEdit ? 'Guardar Cambios' : 'Guardar Mantenimiento'}</button>
           </form>
         `);
         document.getElementById('maintForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          state.carMaintenance.push({
-            id: uid(),
+          const payload = {
+            id: isEdit ? m.id : uid(),
             date: fd.get('date'),
             amount: Number(fd.get('amount')) || 0,
             concept: fd.get('concept').trim(),
             km: Number(fd.get('km')) || 0
-          });
+          };
+          if (isEdit) {
+            const idx = state.carMaintenance.findIndex(x => x.id === m.id);
+            if (idx !== -1) state.carMaintenance[idx] = payload;
+          } else {
+            state.carMaintenance.push(payload);
+          }
           saveState();
           closeModal();
           renderAll();
-          showToast('Mantenimiento guardado');
+          showToast(isEdit ? 'Mantenimiento actualizado' : 'Mantenimiento guardado');
         });
       }
 
-      // Modal: Venta / Insumo Personalizados
-      function openSubModal(defaultKind) {
-        const isSale = defaultKind === 'venta';
-        openModal(isSale ? 'Registrar Venta' : 'Registrar Compra de Insumo', `
+      // Modal: Venta / Insumo Personalizados (Crear o Editar)
+      function openSubModal(defaultKind, editItem = null) {
+        const isEdit = Boolean(editItem);
+        const x = editItem || {};
+        const kind = x.kind || defaultKind || 'venta';
+        const isSale = kind === 'venta';
+        const catOpts = ['Remeras', 'Stickers / Vinilo', 'Imanes / Llaveros', 'Tintas / Papel', 'Prendas en blanco', 'Otro'];
+        const payOpts = ['Transferencia / MP', 'Efectivo', 'Débito / Crédito'];
+        openModal(isEdit ? 'Editar Registro (Personalizados)' : (isSale ? 'Registrar Venta' : 'Registrar Compra de Insumo'), `
           <form id="subForm" class="space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -1578,52 +1739,45 @@
               </div>
               <div>
                 <label class="${labelCls}">Fecha</label>
-                <input type="date" name="date" value="${todayISO()}" required class="${inputCls}" />
+                <input type="date" name="date" value="${x.date || todayISO()}" required class="${inputCls}" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="${labelCls}">Categoría</label>
                 <select name="category" class="${inputCls}">
-                  <option value="Remeras">Remeras</option>
-                  <option value="Stickers / Vinilo">Stickers / Vinilo</option>
-                  <option value="Imanes / Llaveros">Imanes / Llaveros</option>
-                  <option value="Tintas / Papel">Tintas / Papel</option>
-                  <option value="Prendas en blanco">Prendas en blanco</option>
-                  <option value="Otro">Otro</option>
+                  ${catOpts.map(c => `<option value="${c}" ${x.category === c ? 'selected' : ''}>${c}</option>`).join('')}
                 </select>
               </div>
               <div>
                 <label class="${labelCls}">Cantidad</label>
-                <input type="number" name="qty" value="1" min="1" class="${inputCls}" />
+                <input type="number" name="qty" value="${x.qty ?? 1}" min="1" class="${inputCls}" />
               </div>
             </div>
             <div>
               <label class="${labelCls}">Descripción</label>
-              <input type="text" name="description" required placeholder="Ej: 2 remeras sublimadas / Vinilo A4" class="${inputCls}" />
+              <input type="text" name="description" value="${escapeHtml(x.description || '')}" required placeholder="Ej: 2 remeras sublimadas / Vinilo A4" class="${inputCls}" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="${labelCls}">Monto Total ($)</label>
-                <input type="number" name="amount" required min="1" placeholder="12000" class="${inputCls}" />
+                <input type="number" name="amount" value="${x.amount ?? ''}" required min="1" placeholder="12000" class="${inputCls}" />
               </div>
               <div>
                 <label class="${labelCls}">Medio de pago</label>
                 <select name="payment" class="${inputCls}">
-                  <option value="Transferencia / MP">Transferencia / MP</option>
-                  <option value="Efectivo">Efectivo</option>
-                  <option value="Débito / Crédito">Débito / Crédito</option>
+                  ${payOpts.map(p => `<option value="${p}" ${x.payment === p ? 'selected' : ''}>${p}</option>`).join('')}
                 </select>
               </div>
             </div>
-            <button type="submit" class="w-full bg-violet-500 hover:bg-violet-400 text-white font-bold py-3 rounded-xl text-sm transition">Guardar Registro</button>
+            <button type="submit" class="w-full bg-violet-500 hover:bg-violet-400 text-white font-bold py-3 rounded-xl text-sm transition">${isEdit ? 'Guardar Cambios' : 'Guardar Registro'}</button>
           </form>
         `);
         document.getElementById('subForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          state.subItems.push({
-            id: uid(),
+          const payload = {
+            id: isEdit ? x.id : uid(),
             kind: fd.get('kind'),
             date: fd.get('date'),
             category: fd.get('category'),
@@ -1631,127 +1785,190 @@
             description: fd.get('description').trim(),
             amount: Number(fd.get('amount')) || 0,
             payment: fd.get('payment')
-          });
+          };
+          if (isEdit) {
+            const idx = state.subItems.findIndex(item => item.id === x.id);
+            if (idx !== -1) state.subItems[idx] = payload;
+          } else {
+            state.subItems.push(payload);
+          }
           saveState();
           closeModal();
           renderAll();
-          showToast(fd.get('kind') === 'venta' ? 'Venta registrada' : 'Insumo registrado');
+          showToast(isEdit ? 'Registro actualizado' : (payload.kind === 'venta' ? 'Venta registrada' : 'Insumo registrado'));
         });
       }
 
-      // Modal: Gasto (Personal o Laboral)
-      function openGastoModal(defaultScope = 'personal') {
-        openModal('Registrar Gasto', `
+      // Modal: Otros Ingresos (Préstamos, Reintegros, Extras)
+      function openIncomeModal(editItem = null) {
+        const isEdit = Boolean(editItem);
+        const inc = editItem || {};
+        const cats = ['Préstamo', 'Reintegro', 'Venta particular', 'Trabajo extra', 'Otro'];
+        openModal(isEdit ? 'Editar Otro Ingreso' : 'Registrar Otro Ingreso', `
+          <form id="incomeForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">Tipo / Categoría</label>
+                <select name="category" class="${inputCls}">
+                  ${cats.map(c => `<option value="${c}" ${inc.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="${labelCls}">Fecha</label>
+                <input type="date" name="date" value="${inc.date || todayISO()}" required class="${inputCls}" />
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">Descripción</label>
+              <input type="text" name="description" value="${escapeHtml(inc.description || '')}" required placeholder="Ej: Préstamo MP / Devolución / Extra" class="${inputCls}" />
+            </div>
+            <div>
+              <label class="${labelCls}">Monto ($)</label>
+              <input type="number" name="amount" value="${inc.amount ?? ''}" required min="1" placeholder="50000" class="${inputCls}" />
+            </div>
+            <button type="submit" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">${isEdit ? 'Guardar Cambios' : 'Guardar Ingreso'}</button>
+          </form>
+        `);
+        document.getElementById('incomeForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const payload = {
+            id: isEdit ? inc.id : uid(),
+            category: fd.get('category'),
+            date: fd.get('date'),
+            description: fd.get('description').trim(),
+            amount: Number(fd.get('amount')) || 0
+          };
+          if (isEdit) {
+            const idx = state.otherIncomes.findIndex(x => x.id === inc.id);
+            if (idx !== -1) state.otherIncomes[idx] = payload;
+          } else {
+            state.otherIncomes.push(payload);
+          }
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(isEdit ? 'Ingreso actualizado' : 'Ingreso registrado');
+        });
+      }
+
+      // Modal: Gasto (Crear o Editar)
+      function openGastoModal(defaultScope = 'personal', editItem = null) {
+        const isEdit = Boolean(editItem);
+        const g = editItem || {};
+        const scope = g.scope || defaultScope;
+        const cats = ['Supermercado', 'Comida / Salidas', 'Mascotas', 'Facultad / Estudio', 'Salud', 'Hogar / Servicios', 'Trabajo / Herramientas', 'Otros'];
+        openModal(isEdit ? 'Editar Gasto' : 'Registrar Gasto', `
           <form id="gastoForm" class="space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="${labelCls}">Tipo de Gasto</label>
                 <select name="scope" class="${inputCls}">
-                  <option value="personal" ${defaultScope === 'personal' ? 'selected' : ''}>Personal</option>
-                  <option value="laboral" ${defaultScope === 'laboral' ? 'selected' : ''}>Laboral (Extra)</option>
+                  <option value="personal" ${scope === 'personal' ? 'selected' : ''}>Personal</option>
+                  <option value="laboral" ${scope === 'laboral' ? 'selected' : ''}>Laboral (Extra)</option>
                 </select>
               </div>
               <div>
                 <label class="${labelCls}">Fecha</label>
-                <input type="date" name="date" value="${todayISO()}" required class="${inputCls}" />
+                <input type="date" name="date" value="${g.date || todayISO()}" required class="${inputCls}" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="${labelCls}">Categoría</label>
                 <select name="category" class="${inputCls}">
-                  <option value="Supermercado">Supermercado</option>
-                  <option value="Comida / Salidas">Comida / Salidas</option>
-                  <option value="Mascotas">Mascotas</option>
-                  <option value="Facultad / Estudio">Facultad / Estudio</option>
-                  <option value="Salud">Salud</option>
-                  <option value="Hogar / Servicios">Hogar / Servicios</option>
-                  <option value="Trabajo / Herramientas">Trabajo / Herramientas</option>
-                  <option value="Otros">Otros</option>
+                  ${cats.map(c => `<option value="${c}" ${g.category === c ? 'selected' : ''}>${c}</option>`).join('')}
                 </select>
               </div>
               <div>
                 <label class="${labelCls}">Monto ($)</label>
-                <input type="number" name="amount" required min="1" placeholder="8500" class="${inputCls}" />
+                <input type="number" name="amount" value="${g.amount ?? ''}" required min="1" placeholder="8500" class="${inputCls}" />
               </div>
             </div>
             <div>
               <label class="${labelCls}">Descripción</label>
-              <input type="text" name="description" required placeholder="Ej: Compra súper / Alimento mascotas" class="${inputCls}" />
+              <input type="text" name="description" value="${escapeHtml(g.description || '')}" required placeholder="Ej: Compra súper / Alimento mascotas" class="${inputCls}" />
             </div>
-            <button type="submit" class="w-full bg-rose-500 hover:bg-rose-400 text-white font-bold py-3 rounded-xl text-sm transition">Guardar Gasto</button>
+            <button type="submit" class="w-full bg-rose-500 hover:bg-rose-400 text-white font-bold py-3 rounded-xl text-sm transition">${isEdit ? 'Guardar Cambios' : 'Guardar Gasto'}</button>
           </form>
         `);
         document.getElementById('gastoForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          state.expenses.push({
-            id: uid(),
+          const payload = {
+            id: isEdit ? g.id : uid(),
             scope: fd.get('scope'),
             date: fd.get('date'),
             category: fd.get('category'),
             amount: Number(fd.get('amount')) || 0,
             description: fd.get('description').trim()
-          });
+          };
+          if (isEdit) {
+            const idx = state.expenses.findIndex(x => x.id === g.id);
+            if (idx !== -1) state.expenses[idx] = payload;
+          } else {
+            state.expenses.push(payload);
+          }
           saveState();
           closeModal();
           renderAll();
-          showToast('Gasto guardado');
+          showToast(isEdit ? 'Gasto actualizado' : 'Gasto guardado');
         });
       }
 
-      // Modal: Nueva Obligación
-      function openObligModal() {
-        openModal('Nueva Obligación / Compromiso', `
+      // Modal: Obligación (Crear o Editar)
+      function openObligModal(editItem = null) {
+        const isEdit = Boolean(editItem);
+        const ob = editItem || {};
+        const freq = ob.frequency || 'mensual';
+        const weekdays = [
+          { v: 1, l: 'Lunes' }, { v: 2, l: 'Martes' }, { v: 3, l: 'Miércoles' },
+          { v: 4, l: 'Jueves' }, { v: 5, l: 'Viernes' }, { v: 6, l: 'Sábado' }, { v: 0, l: 'Domingo' }
+        ];
+        openModal(isEdit ? 'Editar Obligación / Compromiso' : 'Nueva Obligación / Compromiso', `
           <form id="obligForm" class="space-y-3">
             <div>
               <label class="${labelCls}">Nombre</label>
-              <input type="text" name="name" required placeholder="Ej: Monotributo, Turno médico, Clases" class="${inputCls}" />
+              <input type="text" name="name" value="${escapeHtml(ob.name || '')}" required placeholder="Ej: Monotributo, Turno médico, Clases" class="${inputCls}" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="${labelCls}">Frecuencia</label>
                 <select name="frequency" id="obligFreqSelect" class="${inputCls}">
-                  <option value="mensual">Mensual (cada mes)</option>
-                  <option value="semanal">Semanal (cada semana)</option>
-                  <option value="unica">Única vez (no se repite)</option>
+                  <option value="mensual" ${freq === 'mensual' ? 'selected' : ''}>Mensual (cada mes)</option>
+                  <option value="semanal" ${freq === 'semanal' ? 'selected' : ''}>Semanal (cada semana)</option>
+                  <option value="unica" ${freq === 'unica' ? 'selected' : ''}>Única vez (no se repite)</option>
                 </select>
               </div>
               <div>
                 <label class="${labelCls}">Ámbito</label>
                 <select name="category" class="${inputCls}">
-                  <option value="Personal">Personal</option>
-                  <option value="Laboral">Laboral</option>
+                  <option value="Personal" ${ob.category === 'Personal' ? 'selected' : ''}>Personal</option>
+                  <option value="Laboral" ${ob.category === 'Laboral' ? 'selected' : ''}>Laboral</option>
                 </select>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
-              <div id="obligFieldMonthly">
+              <div id="obligFieldMonthly" class="${freq !== 'mensual' ? 'hidden' : ''}">
                 <label class="${labelCls}">Día del mes (1-31)</label>
-                <input type="number" name="dueDay" min="1" max="31" value="10" class="${inputCls}" />
+                <input type="number" name="dueDay" min="1" max="31" value="${ob.dueDay ?? 10}" class="${inputCls}" />
               </div>
-              <div id="obligFieldWeekly" class="hidden">
+              <div id="obligFieldWeekly" class="${freq !== 'semanal' ? 'hidden' : ''}">
                 <label class="${labelCls}">Día de la semana</label>
                 <select name="dueWeekday" class="${inputCls}">
-                  <option value="1">Lunes</option>
-                  <option value="2">Martes</option>
-                  <option value="3">Miércoles</option>
-                  <option value="4">Jueves</option>
-                  <option value="5">Viernes</option>
-                  <option value="6">Sábado</option>
-                  <option value="0">Domingo</option>
+                  ${weekdays.map(w => `<option value="${w.v}" ${Number(ob.dueWeekday ?? 1) === w.v ? 'selected' : ''}>${w.l}</option>`).join('')}
                 </select>
               </div>
-              <div id="obligFieldOnce" class="hidden">
+              <div id="obligFieldOnce" class="${freq !== 'unica' ? 'hidden' : ''}">
                 <label class="${labelCls}">Fecha exacta</label>
-                <input type="date" name="dueDate" value="${todayISO()}" class="${inputCls}" />
+                <input type="date" name="dueDate" value="${ob.dueDate || todayISO()}" class="${inputCls}" />
               </div>
               <div>
                 <label class="${labelCls}">Monto ($)</label>
-                <input type="number" name="amount" required min="1" placeholder="35000" class="${inputCls}" />
+                <input type="number" name="amount" value="${ob.amount ?? ''}" required min="1" placeholder="35000" class="${inputCls}" />
               </div>
             </div>
-            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">Agregar Obligación</button>
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">${isEdit ? 'Guardar Cambios' : 'Agregar Obligación'}</button>
           </form>
         `);
         const freqSel = document.getElementById('obligFreqSelect');
@@ -1766,24 +1983,30 @@
         document.getElementById('obligForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          const freq = fd.get('frequency');
-          state.obligations.push({
-            id: uid(),
+          const newFreq = fd.get('frequency');
+          const payload = {
+            id: isEdit ? ob.id : uid(),
             name: fd.get('name').trim(),
-            frequency: freq,
+            frequency: newFreq,
             dueDay: Math.min(31, Math.max(1, Number(fd.get('dueDay')) || 10)),
             dueWeekday: Number(fd.get('dueWeekday') ?? 1),
             dueDate: fd.get('dueDate') || todayISO(),
             amount: Number(fd.get('amount')) || 0,
             category: fd.get('category'),
-            paidMonths: {},
-            paidDates: {},
-            paidOnce: false
-          });
+            paidMonths: ob.paidMonths || {},
+            paidDates: ob.paidDates || {},
+            paidOnce: Boolean(ob.paidOnce)
+          };
+          if (isEdit) {
+            const idx = state.obligations.findIndex(o => o.id === ob.id);
+            if (idx !== -1) state.obligations[idx] = payload;
+          } else {
+            state.obligations.push(payload);
+          }
           saveState();
           closeModal();
           renderAll();
-          showToast('Obligación agregada');
+          showToast(isEdit ? 'Obligación actualizada' : 'Obligación agregada');
         });
       }
 
@@ -1864,6 +2087,9 @@
           d.subs.forEach(x => {
             lines.push(`${x.date},Personalizados,${x.kind},"${x.description.replace(/"/g, '""')}",${x.kind === 'venta' ? x.amount : -x.amount}`);
           });
+          d.otherInc.forEach(x => {
+            lines.push(`${x.date},Otros_Ingresos,${x.category},"${x.description.replace(/"/g, '""')}",${x.amount}`);
+          });
           d.exps.forEach(x => {
             lines.push(`${x.date},Gastos,${x.scope},"${x.category}: ${x.description.replace(/"/g, '""')}",-${x.amount}`);
           });
@@ -1900,16 +2126,18 @@
       }
 
       // Button Bindings
-      document.getElementById('qaChoferBtn').addEventListener('click', openChoferModal);
-      document.getElementById('openChoferModalBtn').addEventListener('click', openChoferModal);
-      document.getElementById('openMaintModalBtn').addEventListener('click', openMaintModal);
+      document.getElementById('qaChoferBtn').addEventListener('click', () => openChoferModal());
+      document.getElementById('openChoferModalBtn').addEventListener('click', () => openChoferModal());
+      document.getElementById('openMaintModalBtn').addEventListener('click', () => openMaintModal());
       document.getElementById('qaVentaBtn').addEventListener('click', () => openSubModal('venta'));
       document.getElementById('openVentaModalBtn').addEventListener('click', () => openSubModal('venta'));
       document.getElementById('openInsumoModalBtn').addEventListener('click', () => openSubModal('insumo'));
+      document.getElementById('qaIncomeBtn').addEventListener('click', () => openIncomeModal());
+      document.getElementById('openIncomeModalBtn').addEventListener('click', () => openIncomeModal());
       document.getElementById('qaGastoBtn').addEventListener('click', () => openGastoModal('personal'));
       document.getElementById('openGastoModalBtn').addEventListener('click', () => openGastoModal('personal'));
-      document.getElementById('qaObligBtn').addEventListener('click', openObligModal);
-      document.getElementById('openObligModalBtn').addEventListener('click', openObligModal);
+      document.getElementById('qaObligBtn').addEventListener('click', () => openObligModal());
+      document.getElementById('openObligModalBtn').addEventListener('click', () => openObligModal());
       document.getElementById('editGoalsBtn').addEventListener('click', openGoalsModal);
       document.getElementById('openBackupBtn').addEventListener('click', openBackupModal);
 
