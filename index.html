@@ -167,10 +167,10 @@
 
       <!-- Goals Overview Card -->
       <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-semibold text-white">Metas de Chofer (Neto)</h2>
-            <p class="text-xs text-slate-400">Semana Lun–Vie como base, podés sumar cualquier día</p>
+            <p id="goalAveragesSubtitle" class="text-xs text-slate-400">Todos los días cuentan · Estimación según tus jornadas</p>
           </div>
           <button type="button" id="editGoalsBtn" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 flex items-center gap-1 bg-emerald-500/10 px-2.5 py-1.5 rounded-xl border border-emerald-500/20">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Editar metas
@@ -179,39 +179,78 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <!-- Daily -->
-          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800">
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-300 font-medium">Meta Hoy</span>
-              <span id="goalDailyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800 space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300 font-semibold">Hoy · Manual</span>
+                <span id="goalDailyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+              </div>
+              <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                <div id="goalDailyBar" class="bg-emerald-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="goalDailyRem" class="text-[11px] text-slate-400 mt-1">Faltan $ 0</p>
+              <p id="goalDailyEst" class="text-[11px] text-emerald-300/90 font-medium mt-0.5"></p>
             </div>
-            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-              <div id="goalDailyBar" class="bg-emerald-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            <div class="pt-2 border-t border-slate-700/60">
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-amber-300/90 font-medium">Compromisos + Gastos</span>
+                <span id="goalDailyCompText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+              </div>
+              <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                <div id="goalDailyCompBar" class="bg-amber-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="goalDailyCompEst" class="text-[11px] text-amber-300/90 mt-1"></p>
             </div>
-            <p id="goalDailyRem" class="text-[11px] text-slate-400 mt-1.5">Faltan $ 0</p>
           </div>
 
           <!-- Weekly -->
-          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800">
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-300 font-medium">Meta Semanal (Lun–Dom)</span>
-              <span id="goalWeeklyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800 space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300 font-semibold">Semanal · Manual</span>
+                <span id="goalWeeklyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+              </div>
+              <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                <div id="goalWeeklyBar" class="bg-sky-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="goalWeeklyRem" class="text-[11px] text-slate-400 mt-1">Faltan $ 0</p>
+              <p id="goalWeeklyEst" class="text-[11px] text-sky-300/90 font-medium mt-0.5"></p>
             </div>
-            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-              <div id="goalWeeklyBar" class="bg-sky-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            <div class="pt-2 border-t border-slate-700/60">
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-amber-300/90 font-medium">Compromisos + Gastos</span>
+                <span id="goalWeeklyCompText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+              </div>
+              <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                <div id="goalWeeklyCompBar" class="bg-amber-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="goalWeeklyCompEst" class="text-[11px] text-amber-300/90 mt-1"></p>
             </div>
-            <p id="goalWeeklyRem" class="text-[11px] text-slate-400 mt-1.5">Faltan $ 0</p>
           </div>
 
           <!-- Monthly -->
-          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800">
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-300 font-medium">Meta Mensual Chofer</span>
-              <span id="goalMonthlyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800 space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300 font-semibold">Mensual · Manual</span>
+                <span id="goalMonthlyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+              </div>
+              <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                <div id="goalMonthlyBar" class="bg-violet-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="goalMonthlyRem" class="text-[11px] text-slate-400 mt-1">Faltan $ 0</p>
+              <p id="goalMonthlyEst" class="text-[11px] text-violet-300/90 font-medium mt-0.5"></p>
             </div>
-            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-              <div id="goalMonthlyBar" class="bg-violet-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            <div class="pt-2 border-t border-slate-700/60">
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-amber-300/90 font-medium">Compromisos + Gastos</span>
+                <span id="goalMonthlyCompText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+              </div>
+              <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                <div id="goalMonthlyCompBar" class="bg-amber-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="goalMonthlyCompEst" class="text-[11px] text-amber-300/90 mt-1"></p>
             </div>
-            <p id="goalMonthlyRem" class="text-[11px] text-slate-400 mt-1.5">Faltan $ 0</p>
           </div>
         </div>
       </div>
@@ -611,6 +650,63 @@
         return (Number(s.gnc) || 0) + (Number(s.tolls) || 0);
       }
 
+      const WEEKDAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+      function getWeekdayDatesInMonth(monthStr, weekday) {
+        const [y, m] = monthStr.split('-').map(Number);
+        const daysInMonth = new Date(y, m, 0).getDate();
+        const res = [];
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dt = new Date(y, m - 1, day);
+          if (dt.getDay() === weekday) {
+            res.push(`${monthStr}-${String(day).padStart(2, '0')}`);
+          }
+        }
+        return res;
+      }
+
+      function getObligationItemsForMonth(ob, monthStr) {
+        const freq = ob.frequency || 'mensual';
+        const baseAmt = Number(ob.amount) || 0;
+        if (freq === 'semanal') {
+          const dates = getWeekdayDatesInMonth(monthStr, Number(ob.dueWeekday ?? 1));
+          return dates.map(dateStr => {
+            const p = ob.paidDates && ob.paidDates[dateStr];
+            return {
+              key: dateStr,
+              dateStr: dateStr,
+              label: `${dateStr.slice(8, 10)}/${dateStr.slice(5, 7)}`,
+              sortDay: Number(dateStr.slice(8, 10)),
+              paid: Boolean(p && p.paid),
+              amount: p && p.paid ? (Number(p.amount) || baseAmt) : baseAmt
+            };
+          });
+        }
+        if (freq === 'unica') {
+          if (!ob.dueDate || !ob.dueDate.startsWith(monthStr)) return [];
+          return [{
+            key: ob.dueDate,
+            dateStr: ob.dueDate,
+            label: `${ob.dueDate.slice(8, 10)}/${ob.dueDate.slice(5, 7)}`,
+            sortDay: Number(ob.dueDate.slice(8, 10)),
+            paid: Boolean(ob.paidOnce),
+            amount: baseAmt
+          }];
+        }
+        // mensual
+        const paidInfo = ob.paidMonths && ob.paidMonths[monthStr];
+        const isPaid = Boolean(paidInfo && paidInfo.paid);
+        const dueDay = Number(ob.dueDay) || 10;
+        return [{
+          key: monthStr,
+          dateStr: `${monthStr}-${String(dueDay).padStart(2, '0')}`,
+          label: `Día ${dueDay}`,
+          sortDay: dueDay,
+          paid: isPaid,
+          amount: isPaid ? (Number(paidInfo.amount) || baseAmt) : baseAmt
+        }];
+      }
+
       // Compute monthly aggregates
       function getMonthData(month) {
         const sessions = state.choferSessions.filter(s => s.date.startsWith(month));
@@ -643,15 +739,16 @@
         let obligPend = 0;
         let obligPendCount = 0;
         state.obligations.forEach(ob => {
-          const paidInfo = ob.paidMonths && ob.paidMonths[month];
-          const amt = paidInfo && paidInfo.paid ? (Number(paidInfo.amount) || Number(ob.amount) || 0) : (Number(ob.amount) || 0);
-          obligTotal += amt;
-          if (paidInfo && paidInfo.paid) {
-            obligPaid += amt;
-          } else {
-            obligPend += amt;
-            obligPendCount += 1;
-          }
+          const occs = getObligationItemsForMonth(ob, month);
+          occs.forEach(occ => {
+            obligTotal += occ.amount;
+            if (occ.paid) {
+              obligPaid += occ.amount;
+            } else {
+              obligPend += occ.amount;
+              obligPendCount += 1;
+            }
+          });
         });
 
         return {
@@ -675,7 +772,33 @@
         document.getElementById('kpiObligPend').textContent = ars(d.obligPend);
         document.getElementById('kpiObligCount').textContent = `${d.obligPendCount} pendiente${d.obligPendCount === 1 ? '' : 's'} este mes`;
 
-        // Goals
+        // Averages from logged Jornadas for hours/trips estimation
+        const sessHours = state.choferSessions.filter(s => (Number(s.hours) || 0) > 0);
+        const totalH = sessHours.reduce((a, s) => a + Number(s.hours), 0);
+        const totalNetH = sessHours.reduce((a, s) => a + sessionNet(s), 0);
+        const avgNetPerHour = totalH > 0 ? totalNetH / totalH : 0;
+
+        const sessTrips = state.choferSessions.filter(s => (Number(s.trips) || 0) > 0);
+        const totalT = sessTrips.reduce((a, s) => a + Number(s.trips), 0);
+        const totalNetT = sessTrips.reduce((a, s) => a + sessionNet(s), 0);
+        const avgNetPerTrip = totalT > 0 ? totalNetT / totalT : 0;
+
+        const avgSub = document.getElementById('goalAveragesSubtitle');
+        if (avgNetPerHour > 0 || avgNetPerTrip > 0) {
+          avgSub.textContent = `Promedio: ${avgNetPerHour > 0 ? ars(avgNetPerHour) + '/h' : '—'} · ${avgNetPerTrip > 0 ? ars(avgNetPerTrip) + '/viaje' : '—'}`;
+        } else {
+          avgSub.textContent = 'Todos los días cuentan · Cargá jornadas con horas y viajes para ver estimaciones';
+        }
+
+        function formatEst(rem) {
+          if (rem <= 0) return '¡Objetivo cubierto!';
+          if (avgNetPerHour <= 0 && avgNetPerTrip <= 0) return 'Sin datos de hs/viajes aún';
+          const hTxt = avgNetPerHour > 0 ? `${(rem / avgNetPerHour).toFixed(1)} hs` : '— hs';
+          const tTxt = avgNetPerTrip > 0 ? `${Math.ceil(rem / avgNetPerTrip)} viajes` : '— viajes';
+          return `Estimado: ~${hTxt} · ~${tTxt}`;
+        }
+
+        // Goals (Manual + Compromisos y Gastos)
         const today = todayISO();
         const week = getWeekBounds(today);
 
@@ -687,6 +810,12 @@
           .filter(s => s.date >= week.start && s.date <= week.end)
           .reduce((a, s) => a + sessionNet(s), 0);
 
+        const [sy, sm] = selectedMonth.split('-').map(Number);
+        const daysInMonth = new Date(sy, sm, 0).getDate();
+        const compMonthly = d.obligTotal + d.totalPersonalExp;
+        const compDaily = daysInMonth > 0 ? compMonthly / daysInMonth : 0;
+        const compWeekly = compDaily * 7;
+
         const gDaily = Number(state.goals.daily) || 1;
         const gWeekly = Number(state.goals.weekly) || 1;
         const gMonthly = Number(state.goals.monthly) || 1;
@@ -697,15 +826,35 @@
 
         document.getElementById('goalDailyText').textContent = `${ars(todayNet)} / ${ars(gDaily)}`;
         document.getElementById('goalDailyBar').style.width = `${pctD}%`;
-        document.getElementById('goalDailyRem').textContent = todayNet >= gDaily ? '¡Meta de hoy cumplida!' : `Faltan ${ars(gDaily - todayNet)} (${pctD}%)`;
+        document.getElementById('goalDailyRem').textContent = todayNet >= gDaily ? '¡Meta manual cumplida!' : `Faltan ${ars(gDaily - todayNet)} (${pctD}%)`;
+        document.getElementById('goalDailyEst').textContent = formatEst(Math.max(0, gDaily - todayNet));
 
         document.getElementById('goalWeeklyText').textContent = `${ars(weekSessionsNet)} / ${ars(gWeekly)}`;
         document.getElementById('goalWeeklyBar').style.width = `${pctW}%`;
         document.getElementById('goalWeeklyRem').textContent = weekSessionsNet >= gWeekly ? '¡Meta semanal cumplida!' : `Faltan ${ars(gWeekly - weekSessionsNet)} (${pctW}%)`;
+        document.getElementById('goalWeeklyEst').textContent = formatEst(Math.max(0, gWeekly - weekSessionsNet));
 
         document.getElementById('goalMonthlyText').textContent = `${ars(d.choferNet)} / ${ars(gMonthly)}`;
         document.getElementById('goalMonthlyBar').style.width = `${pctM}%`;
         document.getElementById('goalMonthlyRem').textContent = d.choferNet >= gMonthly ? '¡Meta mensual cumplida!' : `Faltan ${ars(gMonthly - d.choferNet)} (${pctM}%)`;
+        document.getElementById('goalMonthlyEst').textContent = formatEst(Math.max(0, gMonthly - d.choferNet));
+
+        // Compromisos + Gastos bars & estimates
+        const pctCompD = compDaily > 0 ? Math.min(100, Math.max(0, Math.round((todayNet / compDaily) * 100))) : 100;
+        const pctCompW = compWeekly > 0 ? Math.min(100, Math.max(0, Math.round((weekSessionsNet / compWeekly) * 100))) : 100;
+        const pctCompM = compMonthly > 0 ? Math.min(100, Math.max(0, Math.round((d.choferNet / compMonthly) * 100))) : 100;
+
+        document.getElementById('goalDailyCompText').textContent = `${ars(todayNet)} / ${ars(compDaily)}`;
+        document.getElementById('goalDailyCompBar').style.width = `${pctCompD}%`;
+        document.getElementById('goalDailyCompEst').textContent = formatEst(Math.max(0, compDaily - todayNet));
+
+        document.getElementById('goalWeeklyCompText').textContent = `${ars(weekSessionsNet)} / ${ars(compWeekly)}`;
+        document.getElementById('goalWeeklyCompBar').style.width = `${pctCompW}%`;
+        document.getElementById('goalWeeklyCompEst').textContent = formatEst(Math.max(0, compWeekly - weekSessionsNet));
+
+        document.getElementById('goalMonthlyCompText').textContent = `${ars(d.choferNet)} / ${ars(compMonthly)}`;
+        document.getElementById('goalMonthlyCompBar').style.width = `${pctCompM}%`;
+        document.getElementById('goalMonthlyCompEst').textContent = formatEst(Math.max(0, compMonthly - d.choferNet));
 
         // Chart
         const ctx = document.getElementById('overviewChart').getContext('2d');
@@ -758,20 +907,27 @@
 
         // Upcoming obligations list
         const upEl = document.getElementById('overviewUpcomingList');
-        const sortedObs = [...state.obligations].sort((a, b) => a.dueDay - b.dueDay);
-        if (sortedObs.length === 0) {
-          upEl.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">Sin obligaciones cargadas.</p>`;
+        const upItems = [];
+        state.obligations.forEach(ob => {
+          const occs = getObligationItemsForMonth(ob, selectedMonth);
+          occs.forEach(occ => {
+            upItems.push({ ob, occ });
+          });
+        });
+        upItems.sort((a, b) => a.occ.sortDay - b.occ.sortDay);
+        if (upItems.length === 0) {
+          upEl.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">Sin obligaciones en este mes.</p>`;
         } else {
-          upEl.innerHTML = sortedObs.map(ob => {
-            const paid = ob.paidMonths && ob.paidMonths[selectedMonth] && ob.paidMonths[selectedMonth].paid;
+          upEl.innerHTML = upItems.map(({ ob, occ }) => {
+            const paid = occ.paid;
             return `
               <div class="flex items-center justify-between bg-surface-800/60 border border-slate-800 rounded-xl px-3 py-2">
                 <div class="min-w-0">
                   <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(ob.name)}</p>
-                  <p class="text-[11px] text-slate-400">Vence día ${ob.dueDay}</p>
+                  <p class="text-[11px] text-slate-400">${escapeHtml(occ.label)} · ${ob.frequency === 'semanal' ? 'Semanal' : ob.frequency === 'unica' ? 'Única' : 'Mensual'}</p>
                 </div>
                 <div class="text-right shrink-0 ml-2">
-                  <p class="text-xs font-semibold ${paid ? 'text-emerald-400 line-through' : 'text-white'}">${ars(ob.amount)}</p>
+                  <p class="text-xs font-semibold ${paid ? 'text-emerald-400 line-through' : 'text-white'}">${ars(occ.amount)}</p>
                   <span class="text-[10px] ${paid ? 'text-emerald-400' : 'text-amber-400'}">${paid ? 'Pagado' : 'Pendiente'}</span>
                 </div>
               </div>
@@ -1065,10 +1221,13 @@
         document.getElementById('obligPendienteMes').textContent = ars(d.obligPend);
 
         const listEl = document.getElementById('obligacionesList');
-        const sorted = [...state.obligations].sort((a, b) => a.dueDay - b.dueDay);
+        const visible = state.obligations
+          .map(ob => ({ ob, occs: getObligationItemsForMonth(ob, selectedMonth) }))
+          .filter(item => item.occs.length > 0)
+          .sort((a, b) => a.occs[0].sortDay - b.occs[0].sortDay);
 
-        if (sorted.length === 0) {
-          listEl.innerHTML = `<div class="bg-surface-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">Sin obligaciones configuradas.</div>`;
+        if (visible.length === 0) {
+          listEl.innerHTML = `<div class="bg-surface-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">Sin obligaciones para este mes.</div>`;
           return;
         }
 
@@ -1076,16 +1235,56 @@
         const curMonth = currentMonthISO();
         const curDay = today.getDate();
 
-        listEl.innerHTML = sorted.map(ob => {
-          const paidInfo = ob.paidMonths && ob.paidMonths[selectedMonth];
-          const isPaid = Boolean(paidInfo && paidInfo.paid);
-          const amt = isPaid ? (Number(paidInfo.amount) || Number(ob.amount) || 0) : (Number(ob.amount) || 0);
+        listEl.innerHTML = visible.map(({ ob, occs }) => {
+          const freq = ob.frequency || 'mensual';
+
+          if (freq === 'semanal') {
+            const totalAmt = occs.reduce((a, o) => a + o.amount, 0);
+            const paidCount = occs.filter(o => o.paid).length;
+            const allPaid = paidCount === occs.length;
+            const wName = WEEKDAY_NAMES[Number(ob.dueWeekday ?? 1)] || 'Lunes';
+            const chipsHtml = occs.map(occ => `
+              <button type="button" data-toggle-ob-date="${ob.id}|${occ.key}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${occ.paid ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 line-through' : 'bg-surface-800 text-slate-200 border-slate-700 hover:border-amber-400'}">
+                ${occ.label} ${occ.paid ? '✓' : ''}
+              </button>
+            `).join('');
+
+            return `
+              <div class="bg-surface-900 border ${allPaid ? 'border-emerald-500/25' : 'border-slate-800'} rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-[10px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">Semanal · ${wName}</span>
+                      <span class="text-[11px] text-slate-400">${paidCount}/${occs.length} pagas</span>
+                      <span class="text-[11px] text-slate-500">· ${escapeHtml(ob.category || 'Personal')}</span>
+                    </div>
+                    <p class="text-sm font-semibold ${allPaid ? 'text-slate-400 line-through' : 'text-white'} mt-1">${escapeHtml(ob.name)}</p>
+                    <p class="text-xs font-bold ${allPaid ? 'text-emerald-400' : 'text-amber-300'} mt-0.5">${ars(ob.amount)} c/u · Total mes: ${ars(totalAmt)}</p>
+                  </div>
+                  <button type="button" data-del-ob="${ob.id}" class="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-slate-800 shrink-0">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t border-slate-800/80">
+                  ${chipsHtml}
+                </div>
+              </div>
+            `;
+          }
+
+          // Mensual or Unica
+          const occ = occs[0];
+          const isPaid = occ.paid;
+          const amt = occ.amount;
+          const freqBadge = freq === 'unica'
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/30">Única vez</span>`
+            : `<span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Mensual</span>`;
 
           let statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Pendiente</span>`;
           if (isPaid) {
             statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Pagado</span>`;
           } else if (selectedMonth === curMonth) {
-            const diff = ob.dueDay - curDay;
+            const diff = occ.sortDay - curDay;
             if (diff < 0) statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">Vencido</span>`;
             else if (diff <= 5) statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">Vence pronto</span>`;
           }
@@ -1095,7 +1294,8 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   ${statusBadge}
-                  <span class="text-[11px] text-slate-400">Vence día ${ob.dueDay}</span>
+                  ${freqBadge}
+                  <span class="text-[11px] text-slate-400">${freq === 'unica' ? 'Fecha ' + occ.label : 'Vence día ' + ob.dueDay}</span>
                   <span class="text-[11px] text-slate-500">· ${escapeHtml(ob.category || 'Personal')}</span>
                 </div>
                 <p class="text-sm font-semibold ${isPaid ? 'text-slate-400 line-through' : 'text-white'} mt-1">${escapeHtml(ob.name)}</p>
@@ -1161,19 +1361,43 @@
           showToast('Gasto eliminado');
           return;
         }
+        const toggleObDate = e.target.closest('[data-toggle-ob-date]');
+        if (toggleObDate) {
+          const [id, dateStr] = toggleObDate.dataset.toggleObDate.split('|');
+          const ob = state.obligations.find(o => o.id === id);
+          if (ob) {
+            if (!ob.paidDates) ob.paidDates = {};
+            const cur = ob.paidDates[dateStr];
+            if (cur && cur.paid) {
+              delete ob.paidDates[dateStr];
+              showToast('Semana marcada como pendiente');
+            } else {
+              ob.paidDates[dateStr] = { paid: true, amount: Number(ob.amount) || 0 };
+              showToast(`${ob.name} (${dateStr.slice(8,10)}/${dateStr.slice(5,7)}) pagado`);
+            }
+            saveState();
+            renderAll();
+          }
+          return;
+        }
         const toggleOb = e.target.closest('[data-toggle-ob]');
         if (toggleOb) {
           const id = toggleOb.dataset.toggleOb;
           const ob = state.obligations.find(o => o.id === id);
           if (ob) {
-            if (!ob.paidMonths) ob.paidMonths = {};
-            const cur = ob.paidMonths[selectedMonth];
-            if (cur && cur.paid) {
-              delete ob.paidMonths[selectedMonth];
-              showToast('Marcado como pendiente');
+            if (ob.frequency === 'unica') {
+              ob.paidOnce = !ob.paidOnce;
+              showToast(ob.paidOnce ? `${ob.name} pagado` : 'Marcado como pendiente');
             } else {
-              ob.paidMonths[selectedMonth] = { paid: true, amount: Number(ob.amount) || 0, date: todayISO() };
-              showToast(`${ob.name} pagado`);
+              if (!ob.paidMonths) ob.paidMonths = {};
+              const cur = ob.paidMonths[selectedMonth];
+              if (cur && cur.paid) {
+                delete ob.paidMonths[selectedMonth];
+                showToast('Marcado como pendiente');
+              } else {
+                ob.paidMonths[selectedMonth] = { paid: true, amount: Number(ob.amount) || 0, date: todayISO() };
+                showToast(`${ob.name} pagado`);
+              }
             }
             saveState();
             renderAll();
@@ -1478,20 +1702,20 @@
 
       // Modal: Nueva Obligación
       function openObligModal() {
-        openModal('Nueva Obligación Mensual', `
+        openModal('Nueva Obligación / Compromiso', `
           <form id="obligForm" class="space-y-3">
             <div>
               <label class="${labelCls}">Nombre</label>
-              <input type="text" name="name" required placeholder="Ej: Monotributo, Seguro, Luz, Cuota" class="${inputCls}" />
+              <input type="text" name="name" required placeholder="Ej: Monotributo, Turno médico, Clases" class="${inputCls}" />
             </div>
-            <div class="grid grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="${labelCls}">Día Venc.</label>
-                <input type="number" name="dueDay" required min="1" max="31" value="10" class="${inputCls}" />
-              </div>
-              <div>
-                <label class="${labelCls}">Monto ($)</label>
-                <input type="number" name="amount" required min="1" placeholder="35000" class="${inputCls}" />
+                <label class="${labelCls}">Frecuencia</label>
+                <select name="frequency" id="obligFreqSelect" class="${inputCls}">
+                  <option value="mensual">Mensual (cada mes)</option>
+                  <option value="semanal">Semanal (cada semana)</option>
+                  <option value="unica">Única vez (no se repite)</option>
+                </select>
               </div>
               <div>
                 <label class="${labelCls}">Ámbito</label>
@@ -1501,19 +1725,60 @@
                 </select>
               </div>
             </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div id="obligFieldMonthly">
+                <label class="${labelCls}">Día del mes (1-31)</label>
+                <input type="number" name="dueDay" min="1" max="31" value="10" class="${inputCls}" />
+              </div>
+              <div id="obligFieldWeekly" class="hidden">
+                <label class="${labelCls}">Día de la semana</label>
+                <select name="dueWeekday" class="${inputCls}">
+                  <option value="1">Lunes</option>
+                  <option value="2">Martes</option>
+                  <option value="3">Miércoles</option>
+                  <option value="4">Jueves</option>
+                  <option value="5">Viernes</option>
+                  <option value="6">Sábado</option>
+                  <option value="0">Domingo</option>
+                </select>
+              </div>
+              <div id="obligFieldOnce" class="hidden">
+                <label class="${labelCls}">Fecha exacta</label>
+                <input type="date" name="dueDate" value="${todayISO()}" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Monto ($)</label>
+                <input type="number" name="amount" required min="1" placeholder="35000" class="${inputCls}" />
+              </div>
+            </div>
             <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">Agregar Obligación</button>
           </form>
         `);
+        const freqSel = document.getElementById('obligFreqSelect');
+        const fMonthly = document.getElementById('obligFieldMonthly');
+        const fWeekly = document.getElementById('obligFieldWeekly');
+        const fOnce = document.getElementById('obligFieldOnce');
+        freqSel.addEventListener('change', () => {
+          fMonthly.classList.toggle('hidden', freqSel.value !== 'mensual');
+          fWeekly.classList.toggle('hidden', freqSel.value !== 'semanal');
+          fOnce.classList.toggle('hidden', freqSel.value !== 'unica');
+        });
         document.getElementById('obligForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
+          const freq = fd.get('frequency');
           state.obligations.push({
             id: uid(),
             name: fd.get('name').trim(),
+            frequency: freq,
             dueDay: Math.min(31, Math.max(1, Number(fd.get('dueDay')) || 10)),
+            dueWeekday: Number(fd.get('dueWeekday') ?? 1),
+            dueDate: fd.get('dueDate') || todayISO(),
             amount: Number(fd.get('amount')) || 0,
             category: fd.get('category'),
-            paidMonths: {}
+            paidMonths: {},
+            paidDates: {},
+            paidOnce: false
           });
           saveState();
           closeModal();
