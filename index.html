@@ -96,7 +96,7 @@
           <i data-lucide="shirt" class="w-4 h-4"></i> Personalizados
         </button>
         <button type="button" data-tab="gastos" class="nav-btn-desktop flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200">
-          <i data-lucide="receipt" class="w-4 h-4"></i> Gastos
+          <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Movimientos
         </button>
         <button type="button" data-tab="obligaciones" class="nav-btn-desktop flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200">
           <i data-lucide="calendar-check" class="w-4 h-4"></i> Obligaciones
@@ -168,92 +168,50 @@
         </div>
       </div>
 
-      <!-- Goals Overview Card -->
-      <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <!-- Single Goals Overview Card with Period Selector -->
+      <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-semibold text-white">Metas de Progreso (Chofer + Personalizados + Otros Ingresos)</h2>
-            <p id="goalAveragesSubtitle" class="text-xs text-slate-400">Todos los días cuentan · Estimación de hs/viajes según tus jornadas</p>
+            <p id="goalAveragesSubtitle" class="text-xs text-slate-400">Todos los días cuentan · Estimación según tus jornadas</p>
           </div>
-          <button type="button" id="editGoalsBtn" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 flex items-center gap-1 bg-emerald-500/10 px-2.5 py-1.5 rounded-xl border border-emerald-500/20">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Editar metas
-          </button>
+          <div class="flex items-center gap-2">
+            <div class="inline-flex bg-surface-800 p-1 rounded-xl border border-slate-700/70">
+              <button type="button" data-goal-period="daily" class="goal-period-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition">Hoy</button>
+              <button type="button" data-goal-period="weekly" class="goal-period-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Semana</button>
+              <button type="button" data-goal-period="monthly" class="goal-period-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Mes</button>
+            </div>
+            <button type="button" id="editGoalsBtn" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 flex items-center gap-1 bg-emerald-500/10 px-2.5 py-1.5 rounded-xl border border-emerald-500/20">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Editar
+            </button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <!-- Daily -->
-          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800 space-y-2.5">
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-300 font-semibold">Hoy · Manual</span>
-                <span id="goalDailyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
-              </div>
-              <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-                <div id="goalDailyBar" class="bg-emerald-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-              <p id="goalDailyRem" class="text-[11px] text-slate-400 mt-1">Faltan $ 0</p>
-              <p id="goalDailyEst" class="text-[11px] text-emerald-300/90 font-medium mt-0.5"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Objetivo Manual -->
+          <div class="bg-surface-800/60 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <span id="goalManualLabel" class="text-slate-200 font-semibold">Objetivo Manual · Hoy</span>
+              <span id="goalManualText" class="text-slate-200 font-bold">$ 0 / $ 0</span>
             </div>
-            <div class="pt-2 border-t border-slate-700/60">
-              <div class="flex justify-between text-[11px] mb-1">
-                <span class="text-amber-300/90 font-medium">Compromisos + Gastos</span>
-                <span id="goalDailyCompText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
-              </div>
-              <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                <div id="goalDailyCompBar" class="bg-amber-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-              <p id="goalDailyCompEst" class="text-[11px] text-amber-300/90 mt-1"></p>
+            <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+              <div id="goalManualBar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
+            <p id="goalManualRem" class="text-xs text-slate-300 font-medium pt-0.5">Faltan $ 0 (0%)</p>
+            <p id="goalManualEst" class="text-[11px] text-emerald-300/90 font-medium"></p>
           </div>
 
-          <!-- Weekly -->
-          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800 space-y-2.5">
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-300 font-semibold">Semanal · Manual</span>
-                <span id="goalWeeklyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
-              </div>
-              <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-                <div id="goalWeeklyBar" class="bg-sky-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-              <p id="goalWeeklyRem" class="text-[11px] text-slate-400 mt-1">Faltan $ 0</p>
-              <p id="goalWeeklyEst" class="text-[11px] text-sky-300/90 font-medium mt-0.5"></p>
+          <!-- Compromisos + Gastos -->
+          <div class="bg-surface-800/60 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <span id="goalCompLabel" class="text-amber-300 font-semibold">Compromisos + Gastos · Hoy</span>
+              <span id="goalCompText" class="text-slate-200 font-bold">$ 0 / $ 0</span>
             </div>
-            <div class="pt-2 border-t border-slate-700/60">
-              <div class="flex justify-between text-[11px] mb-1">
-                <span class="text-amber-300/90 font-medium">Compromisos + Gastos</span>
-                <span id="goalWeeklyCompText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
-              </div>
-              <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                <div id="goalWeeklyCompBar" class="bg-amber-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-              <p id="goalWeeklyCompEst" class="text-[11px] text-amber-300/90 mt-1"></p>
+            <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+              <div id="goalCompBar" class="bg-amber-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
-          </div>
-
-          <!-- Monthly -->
-          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800 space-y-2.5">
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-300 font-semibold">Mensual · Manual</span>
-                <span id="goalMonthlyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
-              </div>
-              <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-                <div id="goalMonthlyBar" class="bg-violet-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-              <p id="goalMonthlyRem" class="text-[11px] text-slate-400 mt-1">Faltan $ 0</p>
-              <p id="goalMonthlyEst" class="text-[11px] text-violet-300/90 font-medium mt-0.5"></p>
-            </div>
-            <div class="pt-2 border-t border-slate-700/60">
-              <div class="flex justify-between text-[11px] mb-1">
-                <span class="text-amber-300/90 font-medium">Compromisos + Gastos</span>
-                <span id="goalMonthlyCompText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
-              </div>
-              <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                <div id="goalMonthlyCompBar" class="bg-amber-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-              <p id="goalMonthlyCompEst" class="text-[11px] text-amber-300/90 mt-1"></p>
-            </div>
+            <p id="goalCompRem" class="text-xs text-slate-300 font-medium pt-0.5">Faltan $ 0 (0%)</p>
+            <p id="goalCompEst" class="text-[11px] text-amber-300/90 font-medium"></p>
           </div>
         </div>
       </div>
@@ -279,19 +237,7 @@
         </div>
       </div>
 
-      <!-- Otros Ingresos Card -->
-      <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-semibold text-white">Otros Ingresos (Préstamos, Reintegros, Extras)</h2>
-            <p class="text-xs text-slate-400">Se suman al balance y ayudan a cubrir tus metas y compromisos</p>
-          </div>
-          <button type="button" id="openIncomeModalBtn" class="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition shrink-0">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nuevo Ingreso
-          </button>
-        </div>
-        <div id="otherIncomesList" class="space-y-2"></div>
-      </div>
+
     </section>
 
     <!-- ==================== TAB: CHOFER ==================== -->
@@ -338,6 +284,13 @@
         </div>
       </div>
 
+      <!-- Sub-tabs: Registros | Estadísticas -->
+      <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
+        <button type="button" data-chofer-view="registros" class="chofer-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Registros</button>
+        <button type="button" data-chofer-view="stats" class="chofer-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-900 text-slate-400 border border-slate-800">Estadísticas</button>
+      </div>
+
+      <div id="choferRegistrosPanel" class="space-y-4">
       <!-- Filter Pills -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <button type="button" data-chofer-filter="all" class="chofer-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Todos</button>
@@ -350,6 +303,31 @@
 
       <!-- Chofer List -->
       <div id="choferList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Chofer Estadísticas -->
+      <div id="choferStatsPanel" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4">
+            <h3 class="text-sm font-semibold text-white mb-2">Ganancia Neta por Actividad</h3>
+            <div class="relative h-60"><canvas id="choferPlatformChart"></canvas></div>
+          </div>
+          <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4">
+            <h3 class="text-sm font-semibold text-white mb-2">Rendimiento por Día de la Semana</h3>
+            <div class="relative h-60"><canvas id="choferWeekdayChart"></canvas></div>
+          </div>
+        </div>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-white">Análisis de GNC y Estaciones</h3>
+              <p class="text-xs text-slate-400">Precio promedio por Nm³, consumo estimado y comparativa</p>
+            </div>
+            <span id="gncConsumptionBadge" class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">0 Nm³/100km</span>
+          </div>
+          <div id="gncStationsList" class="space-y-2"></div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB: PERSONALIZADOS ==================== -->
@@ -384,6 +362,12 @@
         </div>
       </div>
 
+      <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
+        <button type="button" data-sub-view="registros" class="sub-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/30">Registros</button>
+        <button type="button" data-sub-view="stats" class="sub-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-900 text-slate-400 border border-slate-800">Estadísticas</button>
+      </div>
+
+      <div id="subRegistrosPanel" class="space-y-4">
       <div class="flex items-center gap-2">
         <button type="button" data-sub-filter="all" class="sub-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-violet-500/20 text-violet-300 border border-violet-500/30">Todo</button>
         <button type="button" data-sub-filter="venta" class="sub-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Solo Ventas</button>
@@ -391,53 +375,75 @@
       </div>
 
       <div id="subList" class="space-y-2.5"></div>
+      </div>
+
+      <div id="subStatsPanel" class="hidden space-y-4">
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-semibold text-white">Ventas vs. Insumos por Categoría</h3>
+            <span id="subMarginBadge" class="text-xs font-semibold text-emerald-400">Margen: 0%</span>
+          </div>
+          <div class="relative h-64"><canvas id="subCategoryChart"></canvas></div>
+        </div>
+      </div>
     </section>
 
-    <!-- ==================== TAB: GASTOS ==================== -->
+    <!-- ==================== TAB: MOVIMIENTOS (GASTOS + OTROS INGRESOS) ==================== -->
     <section id="tab-gastos" class="tab-panel space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-lg font-bold text-white">Control de Gastos</h2>
-          <p class="text-xs text-slate-400">Separados entre gastos personales y gastos de tus trabajos</p>
+          <h2 class="text-lg font-bold text-white">Movimientos y Gastos</h2>
+          <p class="text-xs text-slate-400">Gastos personales, laborales y otros ingresos del mes</p>
         </div>
-        <div class="flex gap-2">
-          <button type="button" id="openGncFromGastosBtn" class="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold px-3 py-2 rounded-xl transition">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="openIncomeModalBtn" class="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold px-3 py-2 rounded-xl transition">
+            <i data-lucide="banknote" class="w-3.5 h-3.5"></i> + Ingreso
+          </button>
+          <button type="button" id="openGncFromGastosBtn" class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold px-3 py-2 rounded-xl transition">
             <i data-lucide="fuel" class="w-3.5 h-3.5"></i> + GNC
           </button>
           <button type="button" id="openGastoModalBtn" class="flex items-center gap-1.5 bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
-            <i data-lucide="plus" class="w-4 h-4"></i> Registrar Gasto
+            <i data-lucide="plus" class="w-4 h-4"></i> + Gasto
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
-          <div>
-            <p class="text-xs text-slate-400">Gastos Personales (Mes)</p>
-            <p id="gastosPersTotal" class="text-xl font-bold text-rose-300 mt-0.5">$ 0</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-rose-500/15 flex items-center justify-center text-rose-400">
-            <i data-lucide="user" class="w-5 h-5"></i>
-          </div>
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">G. Personales</p>
+          <p id="gastosPersTotal" class="text-base sm:text-lg font-bold text-rose-300 mt-0.5">$ 0</p>
         </div>
-        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
-          <div>
-            <p class="text-xs text-slate-400">Gastos Laborales (Auto + Sublim.)</p>
-            <p id="gastosLabTotal" class="text-xl font-bold text-amber-300 mt-0.5">$ 0</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400">
-            <i data-lucide="briefcase" class="w-5 h-5"></i>
-          </div>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">G. Laborales</p>
+          <p id="gastosLabTotal" class="text-base sm:text-lg font-bold text-amber-300 mt-0.5">$ 0</p>
+        </div>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">Otros Ingresos</p>
+          <p id="otrosIngresosTotal" class="text-base sm:text-lg font-bold text-sky-300 mt-0.5">$ 0</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button type="button" data-gasto-filter="all" class="gasto-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30">Todos</button>
-        <button type="button" data-gasto-filter="personal" class="gasto-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Personales</button>
-        <button type="button" data-gasto-filter="laboral" class="gasto-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Laborales</button>
+      <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
+        <button type="button" data-gasto-view="registros" class="gasto-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">Registros</button>
+        <button type="button" data-gasto-view="stats" class="gasto-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-900 text-slate-400 border border-slate-800">Estadísticas</button>
       </div>
 
-      <div id="gastosList" class="space-y-2.5"></div>
+      <div id="gastosRegistrosPanel" class="space-y-3">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-gasto-filter="all" class="gasto-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30">Todos</button>
+          <button type="button" data-gasto-filter="personal" class="gasto-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">G. Personales</button>
+          <button type="button" data-gasto-filter="laboral" class="gasto-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">G. Laborales</button>
+          <button type="button" data-gasto-filter="ingreso" class="gasto-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Otros Ingresos</button>
+        </div>
+        <div id="gastosList" class="space-y-2.5"></div>
+      </div>
+
+      <div id="gastosStatsPanel" class="hidden space-y-4">
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4">
+          <h3 class="text-sm font-semibold text-white mb-2">Gastos por Categoría (Mes)</h3>
+          <div class="relative h-64"><canvas id="gastosCategoryChart"></canvas></div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB: OBLIGACIONES ==================== -->
@@ -488,7 +494,7 @@
     </button>
     <button type="button" data-tab="gastos" class="nav-btn-mobile flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
       <i data-lucide="receipt" class="w-5 h-5"></i>
-      <span class="text-[10px] font-medium">Gastos</span>
+      <span class="text-[10px] font-medium">Movim.</span>
     </button>
     <button type="button" data-tab="obligaciones" class="nav-btn-mobile flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
       <i data-lucide="calendar-check" class="w-5 h-5"></i>
@@ -602,10 +608,18 @@
       let state = loadState();
       let selectedMonth = currentMonthISO();
       let activeTab = 'resumen';
+      let activeGoalPeriod = 'daily';
       let choferFilter = 'all';
+      let choferView = 'registros';
       let subFilter = 'all';
+      let subView = 'registros';
       let gastoFilter = 'all';
+      let gastoView = 'registros';
       let overviewChartInstance = null;
+      let choferPlatformChartInstance = null;
+      let choferWeekdayChartInstance = null;
+      let subCategoryChartInstance = null;
+      let gastosCategoryChartInstance = null;
 
       // DOM refs
       const globalMonthInput = document.getElementById('globalMonthInput');
@@ -885,41 +899,28 @@
         const gWeekly = Number(state.goals.weekly) || 1;
         const gMonthly = Number(state.goals.monthly) || 1;
 
-        const pctD = Math.min(100, Math.max(0, Math.round((todayNet / gDaily) * 100)));
-        const pctW = Math.min(100, Math.max(0, Math.round((weekSessionsNet / gWeekly) * 100)));
-        const pctM = Math.min(100, Math.max(0, Math.round((monthCombined / gMonthly) * 100)));
+        const periodMap = {
+          daily: { label: 'Hoy', earned: todayNet, manualGoal: gDaily, compGoal: compDaily },
+          weekly: { label: 'Esta Semana', earned: weekSessionsNet, manualGoal: gWeekly, compGoal: compWeekly },
+          monthly: { label: 'Este Mes', earned: monthCombined, manualGoal: gMonthly, compGoal: compMonthly }
+        };
+        const curP = periodMap[activeGoalPeriod] || periodMap.daily;
 
-        document.getElementById('goalDailyText').textContent = `${ars(todayNet)} / ${ars(gDaily)}`;
-        document.getElementById('goalDailyBar').style.width = `${pctD}%`;
-        document.getElementById('goalDailyRem').textContent = todayNet >= gDaily ? '¡Meta manual cumplida!' : `Faltan ${ars(gDaily - todayNet)} (${pctD}%)`;
-        document.getElementById('goalDailyEst').textContent = formatEst(Math.max(0, gDaily - todayNet));
+        const pctMan = Math.min(100, Math.max(0, Math.round((curP.earned / curP.manualGoal) * 100)));
+        const remMan = Math.max(0, curP.manualGoal - curP.earned);
+        document.getElementById('goalManualLabel').textContent = `Objetivo Manual · ${curP.label}`;
+        document.getElementById('goalManualText').textContent = `${ars(curP.earned)} / ${ars(curP.manualGoal)}`;
+        document.getElementById('goalManualBar').style.width = `${pctMan}%`;
+        document.getElementById('goalManualRem').textContent = remMan <= 0 ? '¡Objetivo manual cumplido! (100%)' : `Faltan ${ars(remMan)} (${pctMan}%)`;
+        document.getElementById('goalManualEst').textContent = formatEst(remMan);
 
-        document.getElementById('goalWeeklyText').textContent = `${ars(weekSessionsNet)} / ${ars(gWeekly)}`;
-        document.getElementById('goalWeeklyBar').style.width = `${pctW}%`;
-        document.getElementById('goalWeeklyRem').textContent = weekSessionsNet >= gWeekly ? '¡Meta semanal cumplida!' : `Faltan ${ars(gWeekly - weekSessionsNet)} (${pctW}%)`;
-        document.getElementById('goalWeeklyEst').textContent = formatEst(Math.max(0, gWeekly - weekSessionsNet));
-
-        document.getElementById('goalMonthlyText').textContent = `${ars(monthCombined)} / ${ars(gMonthly)}`;
-        document.getElementById('goalMonthlyBar').style.width = `${pctM}%`;
-        document.getElementById('goalMonthlyRem').textContent = monthCombined >= gMonthly ? '¡Meta mensual cumplida!' : `Faltan ${ars(gMonthly - monthCombined)} (${pctM}%)`;
-        document.getElementById('goalMonthlyEst').textContent = formatEst(Math.max(0, gMonthly - monthCombined));
-
-        // Compromisos + Gastos bars & estimates
-        const pctCompD = compDaily > 0 ? Math.min(100, Math.max(0, Math.round((todayNet / compDaily) * 100))) : 100;
-        const pctCompW = compWeekly > 0 ? Math.min(100, Math.max(0, Math.round((weekSessionsNet / compWeekly) * 100))) : 100;
-        const pctCompM = compMonthly > 0 ? Math.min(100, Math.max(0, Math.round((monthCombined / compMonthly) * 100))) : 100;
-
-        document.getElementById('goalDailyCompText').textContent = `${ars(todayNet)} / ${ars(compDaily)}`;
-        document.getElementById('goalDailyCompBar').style.width = `${pctCompD}%`;
-        document.getElementById('goalDailyCompEst').textContent = formatEst(Math.max(0, compDaily - todayNet));
-
-        document.getElementById('goalWeeklyCompText').textContent = `${ars(weekSessionsNet)} / ${ars(compWeekly)}`;
-        document.getElementById('goalWeeklyCompBar').style.width = `${pctCompW}%`;
-        document.getElementById('goalWeeklyCompEst').textContent = formatEst(Math.max(0, compWeekly - weekSessionsNet));
-
-        document.getElementById('goalMonthlyCompText').textContent = `${ars(monthCombined)} / ${ars(compMonthly)}`;
-        document.getElementById('goalMonthlyCompBar').style.width = `${pctCompM}%`;
-        document.getElementById('goalMonthlyCompEst').textContent = formatEst(Math.max(0, compMonthly - monthCombined));
+        const pctComp = curP.compGoal > 0 ? Math.min(100, Math.max(0, Math.round((curP.earned / curP.compGoal) * 100))) : 100;
+        const remComp = Math.max(0, curP.compGoal - curP.earned);
+        document.getElementById('goalCompLabel').textContent = `Compromisos + Gastos · ${curP.label}`;
+        document.getElementById('goalCompText').textContent = `${ars(curP.earned)} / ${ars(curP.compGoal)}`;
+        document.getElementById('goalCompBar').style.width = `${pctComp}%`;
+        document.getElementById('goalCompRem').textContent = remComp <= 0 ? '¡Compromisos cubiertos! (100%)' : `Faltan ${ars(remComp)} (${pctComp}%)`;
+        document.getElementById('goalCompEst').textContent = formatEst(remComp);
 
         // Chart
         const ctx = document.getElementById('overviewChart').getContext('2d');
@@ -1001,33 +1002,7 @@
           }).join('');
         }
 
-        // Render Otros Ingresos del mes
-        const incListEl = document.getElementById('otherIncomesList');
-        const sortedInc = [...d.otherInc].sort((a, b) => b.date.localeCompare(a.date));
-        if (sortedInc.length === 0) {
-          incListEl.innerHTML = `<p class="text-xs text-slate-500 py-3 text-center">No hay otros ingresos cargados en este mes.</p>`;
-        } else {
-          incListEl.innerHTML = sortedInc.map(inc => `
-            <div class="flex items-center justify-between bg-surface-800/60 border border-slate-800 rounded-xl px-3 py-2.5 gap-2">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(inc.category)}</span>
-                  <span class="text-[11px] text-slate-400">${inc.date}</span>
-                </div>
-                <p class="text-xs font-medium text-slate-200 truncate mt-1">${escapeHtml(inc.description)}</p>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <p class="text-xs font-bold text-sky-300 mr-1">+ ${ars(inc.amount)}</p>
-                <button type="button" data-edit-inc="${inc.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-300 hover:bg-slate-800">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
-                <button type="button" data-del-inc="${inc.id}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>
-          `).join('');
-        }
+
       }
 
       // Render Chofer
@@ -1174,6 +1149,96 @@
             `;
           }
         }).join('');
+
+        // Render Chofer Statistics
+        const platMap = { 'Uber': 0, 'Mercado Envíos': 0, 'Particular': 0 };
+        d.sessions.forEach(s => {
+          platMap[s.platform] = (platMap[s.platform] || 0) + sessionNet(s);
+        });
+        const pCtx = document.getElementById('choferPlatformChart').getContext('2d');
+        if (choferPlatformChartInstance) choferPlatformChartInstance.destroy();
+        choferPlatformChartInstance = new Chart(pCtx, {
+          type: 'bar',
+          data: {
+            labels: Object.keys(platMap),
+            datasets: [{
+              label: 'Neto ARS',
+              data: Object.values(platMap),
+              backgroundColor: ['rgba(52, 211, 153, 0.75)', 'rgba(251, 191, 36, 0.75)', 'rgba(56, 189, 248, 0.75)'],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ars(c.raw) } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+              y: { grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { color: '#94a3b8', font: { size: 11 }, callback: v => '$' + Math.round(v / 1000) + 'k' } }
+            }
+          }
+        });
+
+        const wdTotals = [0, 0, 0, 0, 0, 0, 0]; // Lun..Dom
+        d.sessions.forEach(s => {
+          const [y, m, day] = s.date.split('-').map(Number);
+          const wd = new Date(y, m - 1, day).getDay();
+          const idx = wd === 0 ? 6 : wd - 1;
+          wdTotals[idx] += sessionNet(s);
+        });
+        const wCtx = document.getElementById('choferWeekdayChart').getContext('2d');
+        if (choferWeekdayChartInstance) choferWeekdayChartInstance.destroy();
+        choferWeekdayChartInstance = new Chart(wCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+            datasets: [{
+              label: 'Neto ARS',
+              data: wdTotals,
+              backgroundColor: 'rgba(56, 189, 248, 0.75)',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ars(c.raw) } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+              y: { grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { color: '#94a3b8', font: { size: 11 }, callback: v => '$' + Math.round(v / 1000) + 'k' } }
+            }
+          }
+        });
+
+        // GNC Stations breakdown
+        const consBadge = document.getElementById('gncConsumptionBadge');
+        const consPer100 = totalKm > 0 && totalNm3 > 0 ? ((totalNm3 / totalKm) * 100).toFixed(1) : '0.0';
+        consBadge.textContent = `${consPer100} Nm³/100km`;
+
+        const stMap = {};
+        d.gncLogs.forEach(g => {
+          const st = g.station || 'Sin nombre';
+          if (!stMap[st]) stMap[st] = { count: 0, amount: 0, nm3: 0 };
+          stMap[st].count += 1;
+          stMap[st].amount += Number(g.amount) || 0;
+          stMap[st].nm3 += Number(g.nm3) || 0;
+        });
+        const stListEl = document.getElementById('gncStationsList');
+        const stEntries = Object.entries(stMap).sort((a, b) => b[1].amount - a[1].amount);
+        if (stEntries.length === 0) {
+          stListEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Cargá recargas de GNC para ver la comparativa entre estaciones.</p>`;
+        } else {
+          stListEl.innerHTML = stEntries.map(([st, v]) => {
+            const avgP = v.nm3 > 0 ? v.amount / v.nm3 : 0;
+            return `
+              <div class="flex items-center justify-between bg-surface-800/60 border border-slate-800 rounded-xl px-3 py-2.5">
+                <div>
+                  <p class="text-xs font-semibold text-white">${escapeHtml(st)} <span class="text-[11px] font-normal text-slate-400">(${v.count} cargas)</span></p>
+                  <p class="text-[11px] text-slate-400">${v.nm3.toFixed(1)} Nm³ · Prom. ${ars(avgP)}/Nm³</p>
+                </div>
+                <p class="text-xs font-bold text-sky-300">${ars(v.amount)}</p>
+              </div>
+            `;
+          }).join('');
+        }
       }
 
       document.querySelectorAll('.chofer-filter-btn').forEach(btn => {
@@ -1237,6 +1302,37 @@
             </div>
           `;
         }).join('');
+
+        // Render Personalizados Statistics
+        const marginPct = d.subSales > 0 ? Math.round((d.subNet / d.subSales) * 100) : 0;
+        document.getElementById('subMarginBadge').textContent = `Margen: ${marginPct}%`;
+        const catMap = {};
+        d.subs.forEach(x => {
+          if (!catMap[x.category]) catMap[x.category] = { venta: 0, insumo: 0 };
+          if (x.kind === 'venta') catMap[x.category].venta += Number(x.amount) || 0;
+          else catMap[x.category].insumo += Number(x.amount) || 0;
+        });
+        const sCats = Object.keys(catMap);
+        const sCtx = document.getElementById('subCategoryChart').getContext('2d');
+        if (subCategoryChartInstance) subCategoryChartInstance.destroy();
+        subCategoryChartInstance = new Chart(sCtx, {
+          type: 'bar',
+          data: {
+            labels: sCats.length ? sCats : ['Sin datos'],
+            datasets: [
+              { label: 'Ventas', data: sCats.length ? sCats.map(c => catMap[c].venta) : [0], backgroundColor: 'rgba(167, 139, 250, 0.8)', borderRadius: 6 },
+              { label: 'Insumos', data: sCats.length ? sCats.map(c => catMap[c].insumo) : [0], backgroundColor: 'rgba(251, 113, 133, 0.8)', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${ars(c.raw)}` } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+              y: { grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { color: '#94a3b8', font: { size: 11 }, callback: v => '$' + Math.round(v / 1000) + 'k' } }
+            }
+          }
+        });
       }
 
       document.querySelectorAll('.sub-filter-btn').forEach(btn => {
@@ -1251,11 +1347,12 @@
         });
       });
 
-      // Render Gastos
+      // Render Movimientos (Gastos + Otros Ingresos)
       function renderGastos() {
         const d = getMonthData(selectedMonth);
         document.getElementById('gastosPersTotal').textContent = ars(d.totalPersonalExp);
         document.getElementById('gastosLabTotal').textContent = ars(d.totalWorkExp);
+        document.getElementById('otrosIngresosTotal').textContent = ars(d.otherIncomeTotal);
 
         // Combine standalone expenses + GNC + maintenance + supplies + tolls
         let rows = [];
@@ -1322,6 +1419,47 @@
             amount: x.amount
           });
         });
+        d.otherInc.forEach(inc => {
+          rows.push({
+            id: inc.id,
+            editAttr: `data-edit-inc="${inc.id}"`,
+            delAttr: `data-del-inc="${inc.id}"`,
+            date: inc.date,
+            scope: 'ingreso',
+            category: inc.category,
+            description: inc.description,
+            amount: inc.amount
+          });
+        });
+
+        // Build Expenses Category Chart
+        const expCatMap = {};
+        rows.filter(r => r.scope !== 'ingreso').forEach(r => {
+          expCatMap[r.category] = (expCatMap[r.category] || 0) + (Number(r.amount) || 0);
+        });
+        const gCats = Object.keys(expCatMap);
+        const gCtx = document.getElementById('gastosCategoryChart').getContext('2d');
+        if (gastosCategoryChartInstance) gastosCategoryChartInstance.destroy();
+        gastosCategoryChartInstance = new Chart(gCtx, {
+          type: 'doughnut',
+          data: {
+            labels: gCats.length ? gCats : ['Sin gastos'],
+            datasets: [{
+              data: gCats.length ? Object.values(expCatMap) : [1],
+              backgroundColor: gCats.length
+                ? ['#fb7185', '#fbbf24', '#38bdf8', '#a78bfa', '#34d399', '#f472b6', '#94a3b8']
+                : ['#1e293b'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'right', labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 } },
+              tooltip: { callbacks: { label: c => gCats.length ? `${c.label}: ${ars(c.raw)}` : 'Sin gastos' } }
+            }
+          }
+        });
 
         rows = rows
           .filter(r => gastoFilter === 'all' || r.scope === gastoFilter)
@@ -1331,35 +1469,39 @@
         if (rows.length === 0) {
           listEl.innerHTML = `
             <div class="bg-surface-900 border border-slate-800 rounded-2xl p-8 text-center">
-              <p class="text-sm text-slate-400">No hay gastos registrados en este filtro.</p>
+              <p class="text-sm text-slate-400">No hay movimientos registrados en este filtro.</p>
             </div>`;
-          return;
+        } else {
+          listEl.innerHTML = rows.map(r => {
+            const isPers = r.scope === 'personal';
+            const isInc = r.scope === 'ingreso';
+            const badgeCls = isInc
+              ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+              : isPers ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+            const badgeLabel = isInc ? 'Otro Ingreso' : isPers ? 'Personal' : 'Laboral';
+            return `
+              <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg border ${badgeCls}">${badgeLabel}</span>
+                    <span class="text-xs text-slate-400">${r.date}</span>
+                    <span class="text-[11px] text-slate-500">${escapeHtml(r.category)}</span>
+                  </div>
+                  <p class="text-xs font-medium text-slate-200 mt-1.5">${escapeHtml(r.description)}</p>
+                </div>
+                <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                  <p class="text-sm font-bold ${isInc ? 'text-sky-300' : 'text-rose-300'}">${isInc ? '+' : '-'} ${ars(r.amount)}</p>
+                  <div class="flex items-center gap-1">
+                    <button type="button" ${r.editAttr} class="text-[11px] text-slate-400 hover:text-sky-300 p-1">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    ${r.delAttr ? `<button type="button" ${r.delAttr} class="text-[11px] text-slate-500 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
         }
-
-        listEl.innerHTML = rows.map(r => {
-          const isPers = r.scope === 'personal';
-          return `
-            <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5 flex items-start justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg border ${isPers ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}">${isPers ? 'Personal' : 'Laboral'}</span>
-                  <span class="text-xs text-slate-400">${r.date}</span>
-                  <span class="text-[11px] text-slate-500">${escapeHtml(r.category)}</span>
-                </div>
-                <p class="text-xs font-medium text-slate-200 mt-1.5">${escapeHtml(r.description)}</p>
-              </div>
-              <div class="text-right shrink-0 flex flex-col items-end gap-1">
-                <p class="text-sm font-bold text-rose-300">- ${ars(r.amount)}</p>
-                <div class="flex items-center gap-1">
-                  <button type="button" ${r.editAttr} class="text-[11px] text-slate-400 hover:text-sky-300 p-1">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  </button>
-                  ${r.delAttr ? `<button type="button" ${r.delAttr} class="text-[11px] text-slate-500 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
       }
 
       document.querySelectorAll('.gasto-filter-btn').forEach(btn => {
@@ -2321,6 +2463,58 @@
       document.getElementById('openObligModalBtn').addEventListener('click', () => openObligModal());
       document.getElementById('editGoalsBtn').addEventListener('click', openGoalsModal);
       document.getElementById('openBackupBtn').addEventListener('click', openBackupModal);
+
+      // Goal Period Selector
+      document.querySelectorAll('.goal-period-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeGoalPeriod = btn.dataset.goalPeriod;
+          document.querySelectorAll('.goal-period-btn').forEach(b => {
+            const act = b.dataset.goalPeriod === activeGoalPeriod;
+            b.className = `goal-period-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition ${act ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`;
+          });
+          renderResumen();
+        });
+      });
+
+      // Sub-tabs: Chofer, Personalizados, Movimientos
+      document.querySelectorAll('.chofer-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          choferView = btn.dataset.choferView;
+          document.getElementById('choferRegistrosPanel').classList.toggle('hidden', choferView !== 'registros');
+          document.getElementById('choferStatsPanel').classList.toggle('hidden', choferView !== 'stats');
+          document.querySelectorAll('.chofer-view-btn').forEach(b => {
+            const act = b.dataset.choferView === choferView;
+            b.className = `chofer-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold border ${act ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-surface-900 text-slate-400 border-slate-800'}`;
+          });
+          if (choferView === 'stats') renderChofer();
+        });
+      });
+
+      document.querySelectorAll('.sub-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          subView = btn.dataset.subView;
+          document.getElementById('subRegistrosPanel').classList.toggle('hidden', subView !== 'registros');
+          document.getElementById('subStatsPanel').classList.toggle('hidden', subView !== 'stats');
+          document.querySelectorAll('.sub-view-btn').forEach(b => {
+            const act = b.dataset.subView === subView;
+            b.className = `sub-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold border ${act ? 'bg-violet-500/20 text-violet-300 border-violet-500/30' : 'bg-surface-900 text-slate-400 border-slate-800'}`;
+          });
+          if (subView === 'stats') renderSublimacion();
+        });
+      });
+
+      document.querySelectorAll('.gasto-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          gastoView = btn.dataset.gastoView;
+          document.getElementById('gastosRegistrosPanel').classList.toggle('hidden', gastoView !== 'registros');
+          document.getElementById('gastosStatsPanel').classList.toggle('hidden', gastoView !== 'stats');
+          document.querySelectorAll('.gasto-view-btn').forEach(b => {
+            const act = b.dataset.gastoView === gastoView;
+            b.className = `gasto-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold border ${act ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' : 'bg-surface-900 text-slate-400 border-slate-800'}`;
+          });
+          if (gastoView === 'stats') renderGastos();
+        });
+      });
 
       // Initial render
       renderAll();
