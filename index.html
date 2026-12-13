@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Mi Control — Chofer, Personalizados y Finanzas</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: {
+              950: '#090d16',
+              900: '#0f1623',
+              800: '#172033',
+              700: '#212d45',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-surface-950 text-slate-100 min-h-screen pb-24 md:pb-8">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-surface-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight text-white">Mi Control</h1>
+          <p id="headerSubtitle" class="text-xs text-slate-400">Finanzas &amp; Trabajos</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Month Filter -->
+        <div class="flex items-center bg-surface-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 mr-1.5"></i>
+          <input id="globalMonthInput" type="month" class="bg-transparent text-xs font-medium text-slate-200 focus:outline-none cursor-pointer" />
+        </div>
+        <button id="openBackupBtn" type="button" title="Respaldo y datos" class="p-2 rounded-xl bg-surface-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition">
+          <i data-lucide="database" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden md:block border-t border-slate-800/60 bg-surface-900/50">
+      <div class="max-w-5xl mx-auto px-4 flex gap-1">
+        <button type="button" data-tab="resumen" class="nav-btn-desktop flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-emerald-400 text-emerald-400">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Resumen
+        </button>
+        <button type="button" data-tab="chofer" class="nav-btn-desktop flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+          <i data-lucide="car" class="w-4 h-4"></i> Chofer
+        </button>
+        <button type="button" data-tab="personalizados" class="nav-btn-desktop flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+          <i data-lucide="shirt" class="w-4 h-4"></i> Personalizados
+        </button>
+        <button type="button" data-tab="gastos" class="nav-btn-desktop flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+          <i data-lucide="receipt" class="w-4 h-4"></i> Gastos
+        </button>
+        <button type="button" data-tab="obligaciones" class="nav-btn-desktop flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i> Obligaciones
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- ==================== TAB: RESUMEN ==================== -->
+    <section id="tab-resumen" class="tab-panel active space-y-4">
+      <!-- Quick Actions -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <button type="button" id="qaChoferBtn" class="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm py-3 px-3 rounded-2xl shadow-lg shadow-emerald-500/10 transition active:scale-[0.98]">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Jornada / Viaje
+        </button>
+        <button type="button" id="qaVentaBtn" class="flex items-center justify-center gap-2 bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-violet-300 font-semibold text-xs sm:text-sm py-3 px-3 rounded-2xl transition active:scale-[0.98]">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Venta / Insumo
+        </button>
+        <button type="button" id="qaGastoBtn" class="flex items-center justify-center gap-2 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-xs sm:text-sm py-3 px-3 rounded-2xl transition active:scale-[0.98]">
+          <i data-lucide="minus-circle" class="w-4 h-4"></i> Gasto Personal
+        </button>
+        <button type="button" id="qaObligBtn" class="flex items-center justify-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-semibold text-xs sm:text-sm py-3 px-3 rounded-2xl transition active:scale-[0.98]">
+          <i data-lucide="bell" class="w-4 h-4"></i> Obligación
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+            <span>Balance Neto Mes</span>
+            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <p id="kpiNetoMes" class="text-xl sm:text-2xl font-bold text-white">$ 0</p>
+          <p id="kpiNetoSub" class="text-[11px] text-slate-400 mt-1">Ingresos - Todos los gastos</p>
+        </div>
+
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+            <span>Ingresos Totales</span>
+            <i data-lucide="arrow-down-left" class="w-4 h-4 text-sky-400"></i>
+          </div>
+          <p id="kpiIngresosMes" class="text-xl sm:text-2xl font-bold text-sky-300">$ 0</p>
+          <p id="kpiIngresosSplit" class="text-[11px] text-slate-400 mt-1">Chofer $ 0 · Pers. $ 0</p>
+        </div>
+
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+            <span>Gastos Separados</span>
+            <i data-lucide="pie-chart" class="w-4 h-4 text-rose-400"></i>
+          </div>
+          <p id="kpiGastosMes" class="text-xl sm:text-2xl font-bold text-rose-300">$ 0</p>
+          <p id="kpiGastosSplit" class="text-[11px] text-slate-400 mt-1">Lab. $ 0 · Pers. $ 0</p>
+        </div>
+
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+            <span>Obligaciones Pend.</span>
+            <i data-lucide="alert-circle" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <p id="kpiObligPend" class="text-xl sm:text-2xl font-bold text-amber-300">$ 0</p>
+          <p id="kpiObligCount" class="text-[11px] text-slate-400 mt-1">0 pendientes este mes</p>
+        </div>
+      </div>
+
+      <!-- Goals Overview Card -->
+      <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Metas de Chofer (Neto)</h2>
+            <p class="text-xs text-slate-400">Semana Lun–Vie como base, podés sumar cualquier día</p>
+          </div>
+          <button type="button" id="editGoalsBtn" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 flex items-center gap-1 bg-emerald-500/10 px-2.5 py-1.5 rounded-xl border border-emerald-500/20">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Editar metas
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <!-- Daily -->
+          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300 font-medium">Meta Hoy</span>
+              <span id="goalDailyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div id="goalDailyBar" class="bg-emerald-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="goalDailyRem" class="text-[11px] text-slate-400 mt-1.5">Faltan $ 0</p>
+          </div>
+
+          <!-- Weekly -->
+          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300 font-medium">Meta Semanal (Lun–Dom)</span>
+              <span id="goalWeeklyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div id="goalWeeklyBar" class="bg-sky-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="goalWeeklyRem" class="text-[11px] text-slate-400 mt-1.5">Faltan $ 0</p>
+          </div>
+
+          <!-- Monthly -->
+          <div class="bg-surface-800/60 rounded-xl p-3 border border-slate-800">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300 font-medium">Meta Mensual Chofer</span>
+              <span id="goalMonthlyText" class="text-slate-300 font-semibold">$ 0 / $ 0</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div id="goalMonthlyBar" class="bg-violet-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="goalMonthlyRem" class="text-[11px] text-slate-400 mt-1.5">Faltan $ 0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts & Upcoming Obligations -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-surface-900 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-white">Flujo del Mes (Ingresos vs. Gastos)</h2>
+            <span class="text-[11px] text-slate-400">En pesos (ARS)</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="overviewChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-white">Próximos Vencimientos</h2>
+            <button type="button" data-goto="obligaciones" class="text-xs text-emerald-400 hover:underline">Ver todo</button>
+          </div>
+          <div id="overviewUpcomingList" class="space-y-2 flex-1 overflow-y-auto max-h-60 pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: CHOFER ==================== -->
+    <section id="tab-chofer" class="tab-panel space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-white">Actividad de Chofer</h2>
+          <p class="text-xs text-slate-400">Uber, Mercado Envíos Extra, particulares, GNC y mantenimiento</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="openMaintModalBtn" class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold px-3 py-2 rounded-xl transition">
+            <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Mantenimiento
+          </button>
+          <button type="button" id="openChoferModalBtn" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold px-3 py-2 rounded-xl transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> Nueva Jornada
+          </button>
+        </div>
+      </div>
+
+      <!-- Chofer Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">Neto Chofer (Mes)</p>
+          <p id="choferNetoMes" class="text-lg font-bold text-emerald-400 mt-0.5">$ 0</p>
+          <p id="choferBrutoMes" class="text-[11px] text-slate-500 mt-0.5">Bruto: $ 0</p>
+        </div>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">GNC + Peajes + Mant.</p>
+          <p id="choferGastosMes" class="text-lg font-bold text-rose-300 mt-0.5">$ 0</p>
+          <p id="choferGncSplit" class="text-[11px] text-slate-500 mt-0.5">GNC $ 0 · Peaj. $ 0</p>
+        </div>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">Promedio / Hora</p>
+          <p id="choferPorHora" class="text-lg font-bold text-sky-300 mt-0.5">$ 0/h</p>
+          <p id="choferHorasTotales" class="text-[11px] text-slate-500 mt-0.5">0 hs · 0 viajes</p>
+        </div>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">Digital vs. Efectivo</p>
+          <p id="choferDigitalPct" class="text-lg font-bold text-white mt-0.5">0% Dig.</p>
+          <p id="choferKmTotales" class="text-[11px] text-slate-500 mt-0.5">0 km recorridos</p>
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" data-chofer-filter="all" class="chofer-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Todos</button>
+        <button type="button" data-chofer-filter="Uber" class="chofer-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Uber</button>
+        <button type="button" data-chofer-filter="Mercado Envíos" class="chofer-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Mercado Envíos</button>
+        <button type="button" data-chofer-filter="Particular" class="chofer-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Particular</button>
+        <button type="button" data-chofer-filter="Mantenimiento" class="chofer-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Mantenimiento</button>
+      </div>
+
+      <!-- Chofer List -->
+      <div id="choferList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB: PERSONALIZADOS ==================== -->
+    <section id="tab-personalizados" class="tab-panel space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-white">Productos Personalizados</h2>
+          <p class="text-xs text-slate-400">Ventas de remeras, stickers, imanes y compra de insumos</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="openInsumoModalBtn" class="flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold px-3 py-2 rounded-xl transition">
+            <i data-lucide="package-minus" class="w-3.5 h-3.5"></i> + Insumo
+          </button>
+          <button type="button" id="openVentaModalBtn" class="flex items-center gap-1.5 bg-violet-500 hover:bg-violet-400 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> + Venta
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">Ventas (Mes)</p>
+          <p id="subVentasMes" class="text-base sm:text-lg font-bold text-violet-300 mt-0.5">$ 0</p>
+        </div>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">Insumos (Mes)</p>
+          <p id="subInsumosMes" class="text-base sm:text-lg font-bold text-rose-300 mt-0.5">$ 0</p>
+        </div>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">Ganancia Neta</p>
+          <p id="subNetoMes" class="text-base sm:text-lg font-bold text-emerald-400 mt-0.5">$ 0</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" data-sub-filter="all" class="sub-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-violet-500/20 text-violet-300 border border-violet-500/30">Todo</button>
+        <button type="button" data-sub-filter="venta" class="sub-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Solo Ventas</button>
+        <button type="button" data-sub-filter="insumo" class="sub-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Solo Insumos</button>
+      </div>
+
+      <div id="subList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB: GASTOS ==================== -->
+    <section id="tab-gastos" class="tab-panel space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-white">Control de Gastos</h2>
+          <p class="text-xs text-slate-400">Separados entre gastos personales y gastos de tus trabajos</p>
+        </div>
+        <button type="button" id="openGastoModalBtn" class="flex items-center gap-1.5 bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+          <i data-lucide="plus" class="w-4 h-4"></i> Registrar Gasto
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-400">Gastos Personales (Mes)</p>
+            <p id="gastosPersTotal" class="text-xl font-bold text-rose-300 mt-0.5">$ 0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-rose-500/15 flex items-center justify-center text-rose-400">
+            <i data-lucide="user" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-400">Gastos Laborales (Auto + Sublim.)</p>
+            <p id="gastosLabTotal" class="text-xl font-bold text-amber-300 mt-0.5">$ 0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400">
+            <i data-lucide="briefcase" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" data-gasto-filter="all" class="gasto-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30">Todos</button>
+        <button type="button" data-gasto-filter="personal" class="gasto-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Personales</button>
+        <button type="button" data-gasto-filter="laboral" class="gasto-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-900 text-slate-400 border border-slate-800">Laborales</button>
+      </div>
+
+      <div id="gastosList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB: OBLIGACIONES ==================== -->
+    <section id="tab-obligaciones" class="tab-panel space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-white">Obligaciones Mensuales</h2>
+          <p class="text-xs text-slate-400">Vencimientos fijos: Monotributo, seguro, patente, servicios, etc.</p>
+        </div>
+        <button type="button" id="openObligModalBtn" class="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+          <i data-lucide="plus" class="w-4 h-4"></i> Nueva Obligación
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">Total Mes</p>
+          <p id="obligTotalMes" class="text-base sm:text-lg font-bold text-white mt-0.5">$ 0</p>
+        </div>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">Pagado</p>
+          <p id="obligPagadoMes" class="text-base sm:text-lg font-bold text-emerald-400 mt-0.5">$ 0</p>
+        </div>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400">Pendiente</p>
+          <p id="obligPendienteMes" class="text-base sm:text-lg font-bold text-amber-300 mt-0.5">$ 0</p>
+        </div>
+      </div>
+
+      <div id="obligacionesList" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-900/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5 flex justify-around items-center">
+    <button type="button" data-tab="resumen" class="nav-btn-mobile flex flex-col items-center gap-0.5 py-1 px-2 text-emerald-400">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span class="text-[10px] font-medium">Resumen</span>
+    </button>
+    <button type="button" data-tab="chofer" class="nav-btn-mobile flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
+      <i data-lucide="car" class="w-5 h-5"></i>
+      <span class="text-[10px] font-medium">Chofer</span>
+    </button>
+    <button type="button" data-tab="personalizados" class="nav-btn-mobile flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
+      <i data-lucide="shirt" class="w-5 h-5"></i>
+      <span class="text-[10px] font-medium">Sublim.</span>
+    </button>
+    <button type="button" data-tab="gastos" class="nav-btn-mobile flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
+      <i data-lucide="receipt" class="w-5 h-5"></i>
+      <span class="text-[10px] font-medium">Gastos</span>
+    </button>
+    <button type="button" data-tab="obligaciones" class="nav-btn-mobile flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
+      <i data-lucide="calendar-check" class="w-5 h-5"></i>
+      <span class="text-[10px] font-medium">Pagos</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Modal Backdrop -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalContainer" class="bg-surface-900 border border-slate-800 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalTitle" class="text-base font-bold text-white">Título</h3>
+        <button type="button" id="closeModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 right-4 z-50 bg-surface-800 border border-emerald-500/40 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Guardado</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'mi_control_finanzas_v1';
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function currentMonthISO() {
+        return todayISO().slice(0, 7);
+      }
+
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function ars(n) {
+        const val = Number(n) || 0;
+        return '$ ' + Math.round(val).toLocaleString('es-AR');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      const defaultState = {
+        goals: {
+          daily: 45000,
+          weekly: 225000,
+          monthly: 950000
+        },
+        choferSessions: [],
+        carMaintenance: [],
+        subItems: [],
+        expenses: [],
+        obligations: [
+          { id: 'ob-monotributo', name: 'Monotributo (ARCA)', dueDay: 10, amount: 38000, category: 'Laboral', scope: 'Mensual', paidMonths: {} },
+          { id: 'ob-seguro', name: 'Seguro del Auto', dueDay: 15, amount: 65000, category: 'Laboral', scope: 'Mensual', paidMonths: {} },
+          { id: 'ob-patente', name: 'Patente / ARBA', dueDay: 20, amount: 22000, category: 'Laboral', scope: 'Mensual', paidMonths: {} },
+          { id: 'ob-internet', name: 'Internet & Celular', dueDay: 12, amount: 28000, category: 'Personal', scope: 'Mensual', paidMonths: {} }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          return {
+            goals: Object.assign({}, defaultState.goals, parsed.goals || {}),
+            choferSessions: Array.isArray(parsed.choferSessions) ? parsed.choferSessions : [],
+            carMaintenance: Array.isArray(parsed.carMaintenance) ? parsed.carMaintenance : [],
+            subItems: Array.isArray(parsed.subItems) ? parsed.subItems : [],
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+            obligations: Array.isArray(parsed.obligations) ? parsed.obligations : JSON.parse(JSON.stringify(defaultState.obligations))
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Storage disabled or full
+        }
+      }
+
+      let state = loadState();
+      let selectedMonth = currentMonthISO();
+      let activeTab = 'resumen';
+      let choferFilter = 'all';
+      let subFilter = 'all';
+      let gastoFilter = 'all';
+      let overviewChartInstance = null;
+
+      // DOM refs
+      const globalMonthInput = document.getElementById('globalMonthInput');
+      globalMonthInput.value = selectedMonth;
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+      }
+
+      // Navigation
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('active', p.id === `tab-${tabName}`);
+        });
+        document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+          const isAct = btn.dataset.tab === tabName;
+          btn.classList.toggle('border-emerald-400', isAct);
+          btn.classList.toggle('text-emerald-400', isAct);
+          btn.classList.toggle('border-transparent', !isAct);
+          btn.classList.toggle('text-slate-400', !isAct);
+        });
+        document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+          const isAct = btn.dataset.tab === tabName;
+          btn.classList.toggle('text-emerald-400', isAct);
+          btn.classList.toggle('text-slate-400', !isAct);
+        });
+        renderAll();
+      }
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+      });
+
+      globalMonthInput.addEventListener('change', (e) => {
+        if (e.target.value) {
+          selectedMonth = e.target.value;
+          renderAll();
+        }
+      });
+
+      // Date helpers for goals
+      function getWeekBounds(dateStr) {
+        const parts = dateStr.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        const day = d.getDay(); // 0 = Sun, 1 = Mon...
+        const diffToMon = day === 0 ? -6 : 1 - day;
+        const mon = new Date(d);
+        mon.setDate(d.getDate() + diffToMon);
+        const sun = new Date(mon);
+        sun.setDate(mon.getDate() + 6);
+        const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        return { start: fmt(mon), end: fmt(sun) };
+      }
+
+      function sessionNet(s) {
+        return (Number(s.digital) || 0) + (Number(s.cash) || 0) - (Number(s.gnc) || 0) - (Number(s.tolls) || 0);
+      }
+
+      function sessionGross(s) {
+        return (Number(s.digital) || 0) + (Number(s.cash) || 0);
+      }
+
+      function sessionExpenses(s) {
+        return (Number(s.gnc) || 0) + (Number(s.tolls) || 0);
+      }
+
+      // Compute monthly aggregates
+      function getMonthData(month) {
+        const sessions = state.choferSessions.filter(s => s.date.startsWith(month));
+        const maint = state.carMaintenance.filter(m => m.date.startsWith(month));
+        const subs = state.subItems.filter(x => x.date.startsWith(month));
+        const exps = state.expenses.filter(x => x.date.startsWith(month));
+
+        const choferGross = sessions.reduce((a, s) => a + sessionGross(s), 0);
+        const choferGnc = sessions.reduce((a, s) => a + (Number(s.gnc) || 0), 0);
+        const choferTolls = sessions.reduce((a, s) => a + (Number(s.tolls) || 0), 0);
+        const choferMaint = maint.reduce((a, m) => a + (Number(m.amount) || 0), 0);
+        const choferNet = choferGross - choferGnc - choferTolls - choferMaint;
+
+        const subSales = subs.filter(x => x.kind === 'venta').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+        const subSupplies = subs.filter(x => x.kind === 'insumo').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+        const subNet = subSales - subSupplies;
+
+        const extraPersonalExp = exps.filter(x => x.scope === 'personal').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+        const extraWorkExp = exps.filter(x => x.scope === 'laboral').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+
+        const totalWorkExp = choferGnc + choferTolls + choferMaint + subSupplies + extraWorkExp;
+        const totalPersonalExp = extraPersonalExp;
+        const totalIncome = choferGross + subSales;
+        const totalExpenses = totalWorkExp + totalPersonalExp;
+        const netBalance = totalIncome - totalExpenses;
+
+        // Obligations
+        let obligTotal = 0;
+        let obligPaid = 0;
+        let obligPend = 0;
+        let obligPendCount = 0;
+        state.obligations.forEach(ob => {
+          const paidInfo = ob.paidMonths && ob.paidMonths[month];
+          const amt = paidInfo && paidInfo.paid ? (Number(paidInfo.amount) || Number(ob.amount) || 0) : (Number(ob.amount) || 0);
+          obligTotal += amt;
+          if (paidInfo && paidInfo.paid) {
+            obligPaid += amt;
+          } else {
+            obligPend += amt;
+            obligPendCount += 1;
+          }
+        });
+
+        return {
+          sessions, maint, subs, exps,
+          choferGross, choferGnc, choferTolls, choferMaint, choferNet,
+          subSales, subSupplies, subNet,
+          totalWorkExp, totalPersonalExp, totalIncome, totalExpenses, netBalance,
+          obligTotal, obligPaid, obligPend, obligPendCount
+        };
+      }
+
+      // Render Resumen
+      function renderResumen() {
+        const d = getMonthData(selectedMonth);
+        document.getElementById('kpiNetoMes').textContent = ars(d.netBalance);
+        document.getElementById('kpiNetoMes').className = `text-xl sm:text-2xl font-bold ${d.netBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        document.getElementById('kpiIngresosMes').textContent = ars(d.totalIncome);
+        document.getElementById('kpiIngresosSplit').textContent = `Chofer ${ars(d.choferGross)} · Pers. ${ars(d.subSales)}`;
+        document.getElementById('kpiGastosMes').textContent = ars(d.totalExpenses);
+        document.getElementById('kpiGastosSplit').textContent = `Lab. ${ars(d.totalWorkExp)} · Pers. ${ars(d.totalPersonalExp)}`;
+        document.getElementById('kpiObligPend').textContent = ars(d.obligPend);
+        document.getElementById('kpiObligCount').textContent = `${d.obligPendCount} pendiente${d.obligPendCount === 1 ? '' : 's'} este mes`;
+
+        // Goals
+        const today = todayISO();
+        const week = getWeekBounds(today);
+
+        const todayNet = state.choferSessions
+          .filter(s => s.date === today)
+          .reduce((a, s) => a + sessionNet(s), 0);
+
+        const weekSessionsNet = state.choferSessions
+          .filter(s => s.date >= week.start && s.date <= week.end)
+          .reduce((a, s) => a + sessionNet(s), 0);
+
+        const gDaily = Number(state.goals.daily) || 1;
+        const gWeekly = Number(state.goals.weekly) || 1;
+        const gMonthly = Number(state.goals.monthly) || 1;
+
+        const pctD = Math.min(100, Math.max(0, Math.round((todayNet / gDaily) * 100)));
+        const pctW = Math.min(100, Math.max(0, Math.round((weekSessionsNet / gWeekly) * 100)));
+        const pctM = Math.min(100, Math.max(0, Math.round((d.choferNet / gMonthly) * 100)));
+
+        document.getElementById('goalDailyText').textContent = `${ars(todayNet)} / ${ars(gDaily)}`;
+        document.getElementById('goalDailyBar').style.width = `${pctD}%`;
+        document.getElementById('goalDailyRem').textContent = todayNet >= gDaily ? '¡Meta de hoy cumplida!' : `Faltan ${ars(gDaily - todayNet)} (${pctD}%)`;
+
+        document.getElementById('goalWeeklyText').textContent = `${ars(weekSessionsNet)} / ${ars(gWeekly)}`;
+        document.getElementById('goalWeeklyBar').style.width = `${pctW}%`;
+        document.getElementById('goalWeeklyRem').textContent = weekSessionsNet >= gWeekly ? '¡Meta semanal cumplida!' : `Faltan ${ars(gWeekly - weekSessionsNet)} (${pctW}%)`;
+
+        document.getElementById('goalMonthlyText').textContent = `${ars(d.choferNet)} / ${ars(gMonthly)}`;
+        document.getElementById('goalMonthlyBar').style.width = `${pctM}%`;
+        document.getElementById('goalMonthlyRem').textContent = d.choferNet >= gMonthly ? '¡Meta mensual cumplida!' : `Faltan ${ars(gMonthly - d.choferNet)} (${pctM}%)`;
+
+        // Chart
+        const ctx = document.getElementById('overviewChart').getContext('2d');
+        if (overviewChartInstance) overviewChartInstance.destroy();
+        overviewChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Chofer (Bruto)', 'Personalizados', 'Gastos Laborales', 'Gastos Personales', 'Obligaciones'],
+            datasets: [{
+              label: 'ARS',
+              data: [d.choferGross, d.subSales, d.totalWorkExp, d.totalPersonalExp, d.obligTotal],
+              backgroundColor: [
+                'rgba(52, 211, 153, 0.75)',
+                'rgba(167, 139, 250, 0.75)',
+                'rgba(251, 191, 36, 0.75)',
+                'rgba(251, 113, 133, 0.75)',
+                'rgba(56, 189, 248, 0.75)'
+              ],
+              borderRadius: 8,
+              borderSkipped: false
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ars(ctx.raw)
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: '#94a3b8', font: { size: 11 } }
+              },
+              y: {
+                grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                ticks: {
+                  color: '#94a3b8',
+                  font: { size: 11 },
+                  callback: (v) => '$' + Math.round(v / 1000) + 'k'
+                }
+              }
+            }
+          }
+        });
+
+        // Upcoming obligations list
+        const upEl = document.getElementById('overviewUpcomingList');
+        const sortedObs = [...state.obligations].sort((a, b) => a.dueDay - b.dueDay);
+        if (sortedObs.length === 0) {
+          upEl.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">Sin obligaciones cargadas.</p>`;
+        } else {
+          upEl.innerHTML = sortedObs.map(ob => {
+            const paid = ob.paidMonths && ob.paidMonths[selectedMonth] && ob.paidMonths[selectedMonth].paid;
+            return `
+              <div class="flex items-center justify-between bg-surface-800/60 border border-slate-800 rounded-xl px-3 py-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(ob.name)}</p>
+                  <p class="text-[11px] text-slate-400">Vence día ${ob.dueDay}</p>
+                </div>
+                <div class="text-right shrink-0 ml-2">
+                  <p class="text-xs font-semibold ${paid ? 'text-emerald-400 line-through' : 'text-white'}">${ars(ob.amount)}</p>
+                  <span class="text-[10px] ${paid ? 'text-emerald-400' : 'text-amber-400'}">${paid ? 'Pagado' : 'Pendiente'}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Render Chofer
+      function renderChofer() {
+        const d = getMonthData(selectedMonth);
+        const totalHours = d.sessions.reduce((a, s) => a + (Number(s.hours) || 0), 0);
+        const totalTrips = d.sessions.reduce((a, s) => a + (Number(s.trips) || 0), 0);
+        const totalKm = d.sessions.reduce((a, s) => a + (Number(s.km) || 0), 0);
+        const totalDigital = d.sessions.reduce((a, s) => a + (Number(s.digital) || 0), 0);
+
+        const netPerHour = totalHours > 0 ? d.choferNet / totalHours : 0;
+        const digPct = d.choferGross > 0 ? Math.round((totalDigital / d.choferGross) * 100) : 0;
+
+        document.getElementById('choferNetoMes').textContent = ars(d.choferNet);
+        document.getElementById('choferBrutoMes').textContent = `Bruto: ${ars(d.choferGross)}`;
+        document.getElementById('choferGastosMes').textContent = ars(d.choferGnc + d.choferTolls + d.choferMaint);
+        document.getElementById('choferGncSplit').textContent = `GNC ${ars(d.choferGnc)} · Peaj. ${ars(d.choferTolls)} · Mant. ${ars(d.choferMaint)}`;
+        document.getElementById('choferPorHora').textContent = `${ars(netPerHour)}/h`;
+        document.getElementById('choferHorasTotales').textContent = `${totalHours.toFixed(1)} hs · ${totalTrips} viajes`;
+        document.getElementById('choferDigitalPct').textContent = `${digPct}% Dig.`;
+        document.getElementById('choferKmTotales').textContent = `${Math.round(totalKm).toLocaleString('es-AR')} km`;
+
+        // Combined list
+        let items = [];
+        if (choferFilter !== 'Mantenimiento') {
+          d.sessions.forEach(s => {
+            if (choferFilter === 'all' || s.platform === choferFilter) {
+              items.push({ kind: 'session', date: s.date, data: s });
+            }
+          });
+        }
+        if (choferFilter === 'all' || choferFilter === 'Mantenimiento') {
+          d.maint.forEach(m => {
+            items.push({ kind: 'maint', date: m.date, data: m });
+          });
+        }
+        items.sort((a, b) => b.date.localeCompare(a.date));
+
+        const listEl = document.getElementById('choferList');
+        if (items.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-surface-900 border border-slate-800 rounded-2xl p-8 text-center">
+              <p class="text-sm text-slate-400">No hay registros en este mes.</p>
+              <p class="text-xs text-slate-500 mt-1">Tocá "Nueva Jornada" o "Mantenimiento" para cargar tu actividad.</p>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = items.map(item => {
+          if (item.kind === 'session') {
+            const s = item.data;
+            const net = sessionNet(s);
+            const badgeColor = s.platform === 'Uber' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+              : s.platform === 'Mercado Envíos' ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+              : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+            return `
+              <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg border ${badgeColor}">${escapeHtml(s.platform)}</span>
+                    <span class="text-xs text-slate-400">${s.date}</span>
+                    ${s.hours ? `<span class="text-[11px] text-slate-500">${s.hours}h · ${s.trips || 0} viajes · ${s.km || 0}km</span>` : ''}
+                  </div>
+                  <p class="text-xs text-slate-300 mt-1.5">
+                    Dig: ${ars(s.digital)} · Efec: ${ars(s.cash)} · GNC: ${ars(s.gnc)} · Peaj: ${ars(s.tolls)}
+                  </p>
+                  ${s.notes ? `<p class="text-[11px] text-slate-500 mt-1">${escapeHtml(s.notes)}</p>` : ''}
+                </div>
+                <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                  <p class="text-sm font-bold ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${ars(net)}</p>
+                  <button type="button" data-del-session="${s.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          } else {
+            const m = item.data;
+            return `
+              <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg border bg-rose-500/15 text-rose-300 border-rose-500/30">Mantenimiento</span>
+                    <span class="text-xs text-slate-400">${m.date}</span>
+                  </div>
+                  <p class="text-xs font-medium text-slate-200 mt-1.5">${escapeHtml(m.concept)}</p>
+                  ${m.km ? `<p class="text-[11px] text-slate-500 mt-0.5">Odómetro: ${Number(m.km).toLocaleString('es-AR')} km</p>` : ''}
+                </div>
+                <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                  <p class="text-sm font-bold text-rose-300">- ${ars(m.amount)}</p>
+                  <button type="button" data-del-maint="${m.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+        }).join('');
+      }
+
+      document.querySelectorAll('.chofer-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          choferFilter = btn.dataset.choferFilter;
+          document.querySelectorAll('.chofer-filter-btn').forEach(b => {
+            const act = b.dataset.choferFilter === choferFilter;
+            b.className = `chofer-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border ${act ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-surface-900 text-slate-400 border-slate-800'}`;
+          });
+          renderChofer();
+          lucide.createIcons();
+        });
+      });
+
+      // Render Personalizados
+      function renderSublimacion() {
+        const d = getMonthData(selectedMonth);
+        document.getElementById('subVentasMes').textContent = ars(d.subSales);
+        document.getElementById('subInsumosMes').textContent = ars(d.subSupplies);
+        document.getElementById('subNetoMes').textContent = ars(d.subNet);
+        document.getElementById('subNetoMes').className = `text-base sm:text-lg font-bold mt-0.5 ${d.subNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+        const items = d.subs
+          .filter(x => subFilter === 'all' || x.kind === subFilter)
+          .sort((a, b) => b.date.localeCompare(a.date));
+
+        const listEl = document.getElementById('subList');
+        if (items.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-surface-900 border border-slate-800 rounded-2xl p-8 text-center">
+              <p class="text-sm text-slate-400">Sin ventas ni insumos en este mes.</p>
+              <p class="text-xs text-slate-500 mt-1">Cargá tus ventas de remeras, stickers o compra de materiales.</p>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = items.map(x => {
+          const isSale = x.kind === 'venta';
+          return `
+            <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg border ${isSale ? 'bg-violet-500/15 text-violet-300 border-violet-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30'}">${isSale ? 'Venta' : 'Insumo'}</span>
+                  <span class="text-xs text-slate-400">${x.date}</span>
+                  <span class="text-[11px] text-slate-500">${escapeHtml(x.category)}</span>
+                </div>
+                <p class="text-xs font-medium text-slate-200 mt-1.5">${escapeHtml(x.description)} ${x.qty ? `(x${x.qty})` : ''}</p>
+                ${x.payment ? `<p class="text-[11px] text-slate-500 mt-0.5">Pago: ${escapeHtml(x.payment)}</p>` : ''}
+              </div>
+              <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                <p class="text-sm font-bold ${isSale ? 'text-violet-300' : 'text-rose-300'}">${isSale ? '+' : '-'} ${ars(x.amount)}</p>
+                <button type="button" data-del-sub="${x.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.sub-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          subFilter = btn.dataset.subFilter;
+          document.querySelectorAll('.sub-filter-btn').forEach(b => {
+            const act = b.dataset.subFilter === subFilter;
+            b.className = `sub-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border ${act ? 'bg-violet-500/20 text-violet-300 border-violet-500/30' : 'bg-surface-900 text-slate-400 border-slate-800'}`;
+          });
+          renderSublimacion();
+          lucide.createIcons();
+        });
+      });
+
+      // Render Gastos
+      function renderGastos() {
+        const d = getMonthData(selectedMonth);
+        document.getElementById('gastosPersTotal').textContent = ars(d.totalPersonalExp);
+        document.getElementById('gastosLabTotal').textContent = ars(d.totalWorkExp);
+
+        // Combine standalone expenses + auto-linked work expenses
+        let rows = [];
+        d.exps.forEach(x => {
+          rows.push({
+            id: x.id,
+            deletable: true,
+            date: x.date,
+            scope: x.scope,
+            category: x.category,
+            description: x.description,
+            amount: x.amount,
+            source: 'manual'
+          });
+        });
+        d.sessions.forEach(s => {
+          const exp = sessionExpenses(s);
+          if (exp > 0) {
+            rows.push({
+              id: s.id,
+              deletable: false,
+              date: s.date,
+              scope: 'laboral',
+              category: 'Chofer (GNC/Peajes)',
+              description: `${s.platform} — GNC ${ars(s.gnc)} · Peajes ${ars(s.tolls)}`,
+              amount: exp,
+              source: 'chofer'
+            });
+          }
+        });
+        d.maint.forEach(m => {
+          rows.push({
+            id: m.id,
+            deletable: false,
+            date: m.date,
+            scope: 'laboral',
+            category: 'Mantenimiento Auto',
+            description: m.concept,
+            amount: m.amount,
+            source: 'chofer'
+          });
+        });
+        d.subs.filter(x => x.kind === 'insumo').forEach(x => {
+          rows.push({
+            id: x.id,
+            deletable: false,
+            date: x.date,
+            scope: 'laboral',
+            category: 'Insumos Sublimación',
+            description: x.description,
+            amount: x.amount,
+            source: 'sub'
+          });
+        });
+
+        rows = rows
+          .filter(r => gastoFilter === 'all' || r.scope === gastoFilter)
+          .sort((a, b) => b.date.localeCompare(a.date));
+
+        const listEl = document.getElementById('gastosList');
+        if (rows.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-surface-900 border border-slate-800 rounded-2xl p-8 text-center">
+              <p class="text-sm text-slate-400">No hay gastos registrados en este filtro.</p>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = rows.map(r => {
+          const isPers = r.scope === 'personal';
+          return `
+            <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg border ${isPers ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}">${isPers ? 'Personal' : 'Laboral'}</span>
+                  <span class="text-xs text-slate-400">${r.date}</span>
+                  <span class="text-[11px] text-slate-500">${escapeHtml(r.category)}</span>
+                </div>
+                <p class="text-xs font-medium text-slate-200 mt-1.5">${escapeHtml(r.description)}</p>
+              </div>
+              <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                <p class="text-sm font-bold text-rose-300">- ${ars(r.amount)}</p>
+                ${r.deletable ? `
+                  <button type="button" data-del-exp="${r.id}" class="text-[11px] text-slate-500 hover:text-rose-400 p-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>` : `<span class="text-[10px] text-slate-500">Auto-vinculado</span>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.gasto-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          gastoFilter = btn.dataset.gastoFilter;
+          document.querySelectorAll('.gasto-filter-btn').forEach(b => {
+            const act = b.dataset.gastoFilter === gastoFilter;
+            b.className = `gasto-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border ${act ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' : 'bg-surface-900 text-slate-400 border-slate-800'}`;
+          });
+          renderGastos();
+          lucide.createIcons();
+        });
+      });
+
+      // Render Obligaciones
+      function renderObligaciones() {
+        const d = getMonthData(selectedMonth);
+        document.getElementById('obligTotalMes').textContent = ars(d.obligTotal);
+        document.getElementById('obligPagadoMes').textContent = ars(d.obligPaid);
+        document.getElementById('obligPendienteMes').textContent = ars(d.obligPend);
+
+        const listEl = document.getElementById('obligacionesList');
+        const sorted = [...state.obligations].sort((a, b) => a.dueDay - b.dueDay);
+
+        if (sorted.length === 0) {
+          listEl.innerHTML = `<div class="bg-surface-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">Sin obligaciones configuradas.</div>`;
+          return;
+        }
+
+        const today = new Date();
+        const curMonth = currentMonthISO();
+        const curDay = today.getDate();
+
+        listEl.innerHTML = sorted.map(ob => {
+          const paidInfo = ob.paidMonths && ob.paidMonths[selectedMonth];
+          const isPaid = Boolean(paidInfo && paidInfo.paid);
+          const amt = isPaid ? (Number(paidInfo.amount) || Number(ob.amount) || 0) : (Number(ob.amount) || 0);
+
+          let statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Pendiente</span>`;
+          if (isPaid) {
+            statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Pagado</span>`;
+          } else if (selectedMonth === curMonth) {
+            const diff = ob.dueDay - curDay;
+            if (diff < 0) statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">Vencido</span>`;
+            else if (diff <= 5) statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">Vence pronto</span>`;
+          }
+
+          return `
+            <div class="bg-surface-900 border ${isPaid ? 'border-emerald-500/25' : 'border-slate-800'} rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${statusBadge}
+                  <span class="text-[11px] text-slate-400">Vence día ${ob.dueDay}</span>
+                  <span class="text-[11px] text-slate-500">· ${escapeHtml(ob.category || 'Personal')}</span>
+                </div>
+                <p class="text-sm font-semibold ${isPaid ? 'text-slate-400 line-through' : 'text-white'} mt-1">${escapeHtml(ob.name)}</p>
+                <p class="text-xs font-bold ${isPaid ? 'text-emerald-400' : 'text-amber-300'} mt-0.5">${ars(amt)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-toggle-ob="${ob.id}" class="px-3 py-2 rounded-xl text-xs font-semibold transition ${isPaid ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'}">
+                  ${isPaid ? 'Desmarcar' : 'Marcar Pago'}
+                </button>
+                <button type="button" data-del-ob="${ob.id}" class="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-slate-800">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderResumen();
+        renderChofer();
+        renderSublimacion();
+        renderGastos();
+        renderObligaciones();
+        lucide.createIcons();
+      }
+
+      // Event Delegation for Delete & Toggle Actions
+      document.body.addEventListener('click', (e) => {
+        const delSession = e.target.closest('[data-del-session]');
+        if (delSession) {
+          const id = delSession.dataset.delSession;
+          state.choferSessions = state.choferSessions.filter(s => s.id !== id);
+          saveState();
+          renderAll();
+          showToast('Jornada eliminada');
+          return;
+        }
+        const delMaint = e.target.closest('[data-del-maint]');
+        if (delMaint) {
+          const id = delMaint.dataset.delMaint;
+          state.carMaintenance = state.carMaintenance.filter(m => m.id !== id);
+          saveState();
+          renderAll();
+          showToast('Mantenimiento eliminado');
+          return;
+        }
+        const delSub = e.target.closest('[data-del-sub]');
+        if (delSub) {
+          const id = delSub.dataset.delSub;
+          state.subItems = state.subItems.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          showToast('Registro eliminado');
+          return;
+        }
+        const delExp = e.target.closest('[data-del-exp]');
+        if (delExp) {
+          const id = delExp.dataset.delExp;
+          state.expenses = state.expenses.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          showToast('Gasto eliminado');
+          return;
+        }
+        const toggleOb = e.target.closest('[data-toggle-ob]');
+        if (toggleOb) {
+          const id = toggleOb.dataset.toggleOb;
+          const ob = state.obligations.find(o => o.id === id);
+          if (ob) {
+            if (!ob.paidMonths) ob.paidMonths = {};
+            const cur = ob.paidMonths[selectedMonth];
+            if (cur && cur.paid) {
+              delete ob.paidMonths[selectedMonth];
+              showToast('Marcado como pendiente');
+            } else {
+              ob.paidMonths[selectedMonth] = { paid: true, amount: Number(ob.amount) || 0, date: todayISO() };
+              showToast(`${ob.name} pagado`);
+            }
+            saveState();
+            renderAll();
+          }
+          return;
+        }
+        const delOb = e.target.closest('[data-del-ob]');
+        if (delOb) {
+          const id = delOb.dataset.delOb;
+          state.obligations = state.obligations.filter(o => o.id !== id);
+          saveState();
+          renderAll();
+          showToast('Obligación eliminada');
+        }
+      });
+
+      // Modal Helpers
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+
+      function openModal(title, html) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = html;
+        modalBackdrop.classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.add('hidden');
+        modalBody.innerHTML = '';
+      }
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      const inputCls = 'w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400';
+      const labelCls = 'block text-xs font-medium text-slate-300 mb-1';
+
+      // Modal: Nueva Jornada Chofer
+      function openChoferModal() {
+        openModal('Registrar Jornada / Viaje', `
+          <form id="choferForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">Actividad</label>
+                <select name="platform" class="${inputCls}">
+                  <option value="Uber">Uber</option>
+                  <option value="Mercado Envíos">Mercado Envíos</option>
+                  <option value="Particular">Viaje Particular</option>
+                </select>
+              </div>
+              <div>
+                <label class="${labelCls}">Fecha</label>
+                <input type="date" name="date" value="${todayISO()}" required class="${inputCls}" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">Ingreso Digital / Tarjeta ($)</label>
+                <input type="number" name="digital" placeholder="0" min="0" step="any" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Ingreso Efectivo ($)</label>
+                <input type="number" name="cash" placeholder="0" min="0" step="any" class="${inputCls}" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">GNC ($)</label>
+                <input type="number" name="gnc" placeholder="0" min="0" step="any" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Peajes ($)</label>
+                <input type="number" name="tolls" placeholder="0" min="0" step="any" class="${inputCls}" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="${labelCls}">Horas</label>
+                <input type="number" name="hours" placeholder="0" min="0" step="0.1" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Viajes</label>
+                <input type="number" name="trips" placeholder="0" min="0" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Km</label>
+                <input type="number" name="km" placeholder="0" min="0" step="any" class="${inputCls}" />
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">Notas (opcional)</label>
+              <input type="text" name="notes" placeholder="Ej: Zona Berazategui / Quilmes" class="${inputCls}" />
+            </div>
+            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">Guardar Jornada</button>
+          </form>
+        `);
+        document.getElementById('choferForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.choferSessions.push({
+            id: uid(),
+            platform: fd.get('platform'),
+            date: fd.get('date'),
+            digital: Number(fd.get('digital')) || 0,
+            cash: Number(fd.get('cash')) || 0,
+            gnc: Number(fd.get('gnc')) || 0,
+            tolls: Number(fd.get('tolls')) || 0,
+            hours: Number(fd.get('hours')) || 0,
+            trips: Number(fd.get('trips')) || 0,
+            km: Number(fd.get('km')) || 0,
+            notes: (fd.get('notes') || '').trim()
+          });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Jornada registrada');
+        });
+      }
+
+      // Modal: Mantenimiento
+      function openMaintModal() {
+        openModal('Mantenimiento del Auto', `
+          <form id="maintForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">Fecha</label>
+                <input type="date" name="date" value="${todayISO()}" required class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Monto ($)</label>
+                <input type="number" name="amount" required min="1" placeholder="15000" class="${inputCls}" />
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">Concepto</label>
+              <input type="text" name="concept" required placeholder="Ej: Cambio de aceite, lavado, oblea GNC" class="${inputCls}" />
+            </div>
+            <div>
+              <label class="${labelCls}">Kilometraje actual (opcional)</label>
+              <input type="number" name="km" placeholder="241000" min="0" class="${inputCls}" />
+            </div>
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">Guardar Mantenimiento</button>
+          </form>
+        `);
+        document.getElementById('maintForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.carMaintenance.push({
+            id: uid(),
+            date: fd.get('date'),
+            amount: Number(fd.get('amount')) || 0,
+            concept: fd.get('concept').trim(),
+            km: Number(fd.get('km')) || 0
+          });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Mantenimiento guardado');
+        });
+      }
+
+      // Modal: Venta / Insumo Personalizados
+      function openSubModal(defaultKind) {
+        const isSale = defaultKind === 'venta';
+        openModal(isSale ? 'Registrar Venta' : 'Registrar Compra de Insumo', `
+          <form id="subForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">Tipo</label>
+                <select name="kind" id="subKindSelect" class="${inputCls}">
+                  <option value="venta" ${isSale ? 'selected' : ''}>Venta</option>
+                  <option value="insumo" ${!isSale ? 'selected' : ''}>Compra de Insumo</option>
+                </select>
+              </div>
+              <div>
+                <label class="${labelCls}">Fecha</label>
+                <input type="date" name="date" value="${todayISO()}" required class="${inputCls}" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">Categoría</label>
+                <select name="category" class="${inputCls}">
+                  <option value="Remeras">Remeras</option>
+                  <option value="Stickers / Vinilo">Stickers / Vinilo</option>
+                  <option value="Imanes / Llaveros">Imanes / Llaveros</option>
+                  <option value="Tintas / Papel">Tintas / Papel</option>
+                  <option value="Prendas en blanco">Prendas en blanco</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+              <div>
+                <label class="${labelCls}">Cantidad</label>
+                <input type="number" name="qty" value="1" min="1" class="${inputCls}" />
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">Descripción</label>
+              <input type="text" name="description" required placeholder="Ej: 2 remeras sublimadas / Vinilo A4" class="${inputCls}" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">Monto Total ($)</label>
+                <input type="number" name="amount" required min="1" placeholder="12000" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Medio de pago</label>
+                <select name="payment" class="${inputCls}">
+                  <option value="Transferencia / MP">Transferencia / MP</option>
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Débito / Crédito">Débito / Crédito</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="w-full bg-violet-500 hover:bg-violet-400 text-white font-bold py-3 rounded-xl text-sm transition">Guardar Registro</button>
+          </form>
+        `);
+        document.getElementById('subForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.subItems.push({
+            id: uid(),
+            kind: fd.get('kind'),
+            date: fd.get('date'),
+            category: fd.get('category'),
+            qty: Number(fd.get('qty')) || 1,
+            description: fd.get('description').trim(),
+            amount: Number(fd.get('amount')) || 0,
+            payment: fd.get('payment')
+          });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(fd.get('kind') === 'venta' ? 'Venta registrada' : 'Insumo registrado');
+        });
+      }
+
+      // Modal: Gasto (Personal o Laboral)
+      function openGastoModal(defaultScope = 'personal') {
+        openModal('Registrar Gasto', `
+          <form id="gastoForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">Tipo de Gasto</label>
+                <select name="scope" class="${inputCls}">
+                  <option value="personal" ${defaultScope === 'personal' ? 'selected' : ''}>Personal</option>
+                  <option value="laboral" ${defaultScope === 'laboral' ? 'selected' : ''}>Laboral (Extra)</option>
+                </select>
+              </div>
+              <div>
+                <label class="${labelCls}">Fecha</label>
+                <input type="date" name="date" value="${todayISO()}" required class="${inputCls}" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">Categoría</label>
+                <select name="category" class="${inputCls}">
+                  <option value="Supermercado">Supermercado</option>
+                  <option value="Comida / Salidas">Comida / Salidas</option>
+                  <option value="Mascotas">Mascotas</option>
+                  <option value="Facultad / Estudio">Facultad / Estudio</option>
+                  <option value="Salud">Salud</option>
+                  <option value="Hogar / Servicios">Hogar / Servicios</option>
+                  <option value="Trabajo / Herramientas">Trabajo / Herramientas</option>
+                  <option value="Otros">Otros</option>
+                </select>
+              </div>
+              <div>
+                <label class="${labelCls}">Monto ($)</label>
+                <input type="number" name="amount" required min="1" placeholder="8500" class="${inputCls}" />
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">Descripción</label>
+              <input type="text" name="description" required placeholder="Ej: Compra súper / Alimento mascotas" class="${inputCls}" />
+            </div>
+            <button type="submit" class="w-full bg-rose-500 hover:bg-rose-400 text-white font-bold py-3 rounded-xl text-sm transition">Guardar Gasto</button>
+          </form>
+        `);
+        document.getElementById('gastoForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.expenses.push({
+            id: uid(),
+            scope: fd.get('scope'),
+            date: fd.get('date'),
+            category: fd.get('category'),
+            amount: Number(fd.get('amount')) || 0,
+            description: fd.get('description').trim()
+          });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Gasto guardado');
+        });
+      }
+
+      // Modal: Nueva Obligación
+      function openObligModal() {
+        openModal('Nueva Obligación Mensual', `
+          <form id="obligForm" class="space-y-3">
+            <div>
+              <label class="${labelCls}">Nombre</label>
+              <input type="text" name="name" required placeholder="Ej: Monotributo, Seguro, Luz, Cuota" class="${inputCls}" />
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="${labelCls}">Día Venc.</label>
+                <input type="number" name="dueDay" required min="1" max="31" value="10" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Monto ($)</label>
+                <input type="number" name="amount" required min="1" placeholder="35000" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Ámbito</label>
+                <select name="category" class="${inputCls}">
+                  <option value="Personal">Personal</option>
+                  <option value="Laboral">Laboral</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">Agregar Obligación</button>
+          </form>
+        `);
+        document.getElementById('obligForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.obligations.push({
+            id: uid(),
+            name: fd.get('name').trim(),
+            dueDay: Math.min(31, Math.max(1, Number(fd.get('dueDay')) || 10)),
+            amount: Number(fd.get('amount')) || 0,
+            category: fd.get('category'),
+            paidMonths: {}
+          });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Obligación agregada');
+        });
+      }
+
+      // Modal: Editar Metas
+      function openGoalsModal() {
+        openModal('Editar Metas de Chofer (Neto)', `
+          <form id="goalsForm" class="space-y-3">
+            <div>
+              <label class="${labelCls}">Meta Diaria ($)</label>
+              <input type="number" name="daily" value="${state.goals.daily}" min="1" required class="${inputCls}" />
+            </div>
+            <div>
+              <label class="${labelCls}">Meta Semanal ($)</label>
+              <input type="number" name="weekly" value="${state.goals.weekly}" min="1" required class="${inputCls}" />
+            </div>
+            <div>
+              <label class="${labelCls}">Meta Mensual ($)</label>
+              <input type="number" name="monthly" value="${state.goals.monthly}" min="1" required class="${inputCls}" />
+            </div>
+            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition">Actualizar Metas</button>
+          </form>
+        `);
+        document.getElementById('goalsForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.goals = {
+            daily: Number(fd.get('daily')) || 1,
+            weekly: Number(fd.get('weekly')) || 1,
+            monthly: Number(fd.get('monthly')) || 1
+          };
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Metas actualizadas');
+        });
+      }
+
+      // Modal: Backup (Export JSON / CSV / Import JSON)
+      function openBackupModal() {
+        openModal('Respaldo y Exportación', `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-400">Tus datos se guardan automáticamente en este navegador. Podés descargar un respaldo completo en JSON o exportar tus movimientos del mes a CSV.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" id="exportJsonBtn" class="flex items-center justify-center gap-2 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-semibold text-xs py-3 rounded-xl transition">
+                <i data-lucide="download" class="w-4 h-4"></i> Exportar Respaldo (JSON)
+              </button>
+              <button type="button" id="exportCsvBtn" class="flex items-center justify-center gap-2 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-semibold text-xs py-3 rounded-xl transition">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Exportar Mes (CSV)
+              </button>
+            </div>
+            <div class="pt-2 border-t border-slate-800">
+              <label class="${labelCls}">Importar Respaldo (JSON)</label>
+              <input type="file" id="importJsonInput" accept=".json,application/json" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer" />
+            </div>
+          </div>
+        `);
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `mi-control-respaldo-${todayISO()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Respaldo JSON descargado');
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          const d = getMonthData(selectedMonth);
+          const lines = ['Fecha,Modulo,Tipo,Detalle,Monto_ARS'];
+          d.sessions.forEach(s => {
+            lines.push(`${s.date},Chofer,${s.platform},"Digital ${s.digital} / Efec ${s.cash} / GNC ${s.gnc} / Peaj ${s.tolls}",${sessionNet(s)}`);
+          });
+          d.maint.forEach(m => {
+            lines.push(`${m.date},Chofer,Mantenimiento,"${m.concept.replace(/"/g, '""')}",-${m.amount}`);
+          });
+          d.subs.forEach(x => {
+            lines.push(`${x.date},Personalizados,${x.kind},"${x.description.replace(/"/g, '""')}",${x.kind === 'venta' ? x.amount : -x.amount}`);
+          });
+          d.exps.forEach(x => {
+            lines.push(`${x.date},Gastos,${x.scope},"${x.category}: ${x.description.replace(/"/g, '""')}",-${x.amount}`);
+          });
+          const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `mi-control-${selectedMonth}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('CSV del mes descargado');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (parsed && typeof parsed === 'object') {
+                state = Object.assign({}, defaultState, parsed);
+                saveState();
+                closeModal();
+                renderAll();
+                showToast('Respaldo restaurado');
+              }
+            } catch (err) {
+              showToast('Archivo JSON inválido');
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      // Button Bindings
+      document.getElementById('qaChoferBtn').addEventListener('click', openChoferModal);
+      document.getElementById('openChoferModalBtn').addEventListener('click', openChoferModal);
+      document.getElementById('openMaintModalBtn').addEventListener('click', openMaintModal);
+      document.getElementById('qaVentaBtn').addEventListener('click', () => openSubModal('venta'));
+      document.getElementById('openVentaModalBtn').addEventListener('click', () => openSubModal('venta'));
+      document.getElementById('openInsumoModalBtn').addEventListener('click', () => openSubModal('insumo'));
+      document.getElementById('qaGastoBtn').addEventListener('click', () => openGastoModal('personal'));
+      document.getElementById('openGastoModalBtn').addEventListener('click', () => openGastoModal('personal'));
+      document.getElementById('qaObligBtn').addEventListener('click', openObligModal);
+      document.getElementById('openObligModalBtn').addEventListener('click', openObligModal);
+      document.getElementById('editGoalsBtn').addEventListener('click', openGoalsModal);
+      document.getElementById('openBackupBtn').addEventListener('click', openBackupModal);
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
